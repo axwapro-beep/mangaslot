@@ -180,7 +180,18 @@ function renderGame() {
   $('tally-wrap').classList.toggle('show', tally.active);
   $('hud-info').classList.toggle('hidden', tally.active);
   if (!st.bossOn) $('boss-band').classList.add('hidden');
+  moodAndBoss(r, tgt);
   bulbs(); music();
+}
+// Hintergrund-Stimmung je Abschnitt (rot im Bosskampf) und Boss-Kopf mit Porträt und HP-Leiste am Automaten
+const MOOD = ['rgba(255,214,120,.16)', 'rgba(120,190,255,.16)', 'rgba(110,220,170,.16)', 'rgba(185,150,255,.16)', 'rgba(255,160,120,.18)', 'rgba(80,200,210,.18)', 'rgba(120,100,180,.2)', 'rgba(60,40,90,.22)'];
+function moodAndBoss(r, tgt) {
+  const scr = $('scr-game'); scr.style.setProperty('--mood', MOOD[(Math.max(1, r.ante) - 1) % MOOD.length]); scr.classList.toggle('boss', !!st.bossOn);
+  let head = $('boss-head'); if (!head) { head = h('div', 'boss-head hidden'); head.id = 'boss-head'; const m = $('reels').parentElement; m.insertBefore(head, $('reels')); }
+  if (!st.bossOn) { head.classList.add('hidden'); return; }
+  const b = BOSS(r.boss.id) || {}, v = villainOf(r.boss.id), ch = v && STORY.characters[v], hp = Math.max(0, 1 - shownScore() / Math.max(1, tgt));
+  head.innerHTML = `${ch ? `<img src="art/Story/${ch.art}.png">` : '<img src="art/Icons/jester.png" style="background:#fff">'}<div class="bh-main"><div class="bh-vs">VS. ${esc(ch ? upper(ch.name) : upper(b.name || ''))}</div><div class="bh-bar"><i style="width:${(hp * 100).toFixed(1)}%"></i></div></div><div class="bh-hp">${Math.ceil(hp * 100)}%</div>`;
+  head.classList.remove('hidden');
 }
 function renderSpinBtn() {
   const r = R(), b = $('spin-btn');
@@ -237,8 +248,13 @@ function drawMachine(cv, grid, n, opts) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const pad = 8, cell = Math.min((W - pad * 2) / n, (H - pad * 2) / n), x0 = (W - cell * n) / 2, y0 = (H - cell * n) / 2;
-  g.fillStyle = '#1A1A1A'; g.fillRect(x0 - 6, y0 - 6, cell * n + 12, cell * n + 12);
   const o = opts || {}, win = o.winCells || null, now = performance.now();
+  // Speedlines hinter dem Automaten (beim Drehen und bei großen Treffern)
+  if (o.speed > 0) { g.save(); g.strokeStyle = '#1A1A1A'; const cxm = W / 2, cym = H / 2, R0 = cell * n * .5, R1 = Math.hypot(W, H) * .6; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2 + Math.floor(now / 70) * .37, jit = ((i * 73) % 17) / 17; g.globalAlpha = o.speed * (.25 + .5 * jit); g.lineWidth = 1 + 3 * jit; g.beginPath(); g.moveTo(cxm + Math.cos(a) * R0, cym + Math.sin(a) * R0); g.lineTo(cxm + Math.cos(a) * R1, cym + Math.sin(a) * R1); g.stroke(); } g.restore(); }
+  // Wackeln
+  if (o.shake > 0) g.translate((Math.random() * 2 - 1) * o.shake, (Math.random() * 2 - 1) * o.shake);
+  g.fillStyle = '#1A1A1A'; g.fillRect(x0 - 6, y0 - 6, cell * n + 12, cell * n + 12);
+  const rt = o.resolveAt ? now - o.resolveAt : 1e9;
   for (let c = 0; c < n; c++) {
     g.fillStyle = '#F2ECDF'; g.fillRect(x0 + c * cell + 3, y0, cell - 6, cell * n);
     // Rasterton-Kopf/Fuß
@@ -251,7 +267,7 @@ function drawMachine(cv, grid, n, opts) {
       const isWin = win && win.has(c + ',' + r), dim = win && !isWin;
       if (isWin) { g.fillStyle = '#FFC21A'; g.fillRect(x0 + c * cell + 6, y0 + r * cell + 6, cell - 12, cell - 12); g.strokeStyle = '#1A1A1A'; g.lineWidth = 3; g.strokeRect(x0 + c * cell + 6, y0 + r * cell + 6, cell - 12, cell - 12); }
       if (o.held && o.held[c % 3]) { g.fillStyle = 'rgba(255,194,26,.25)'; g.fillRect(x0 + c * cell + 3, y0 + r * cell, cell - 6, cell); }
-      if (id) { const im = img('art/Symbols/' + id + '.png'); if (im.complete && im.naturalWidth) { g.globalAlpha = dim ? .35 : 1; const s = cell * (isWin ? .82 + .04 * Math.sin(now / 160) : .78); g.drawImage(im, cx - s / 2, cy - s / 2, s, s); g.globalAlpha = 1; } }
+      if (id) { const im = img('art/Symbols/' + id + '.png'); if (im.complete && im.naturalWidth) { g.globalAlpha = dim ? .35 : 1; const s = cell * (isWin ? .82 + .04 * Math.sin(now / 160) + .28 * Math.max(0, 1 - rt / 260) : .78); g.drawImage(im, cx - s / 2, cy - s / 2, s, s); g.globalAlpha = 1; } }
     }
     if (o.rusted && o.rusted[c % 3]) { g.fillStyle = 'rgba(150,80,30,.35)'; g.fillRect(x0 + c * cell + 3, y0, cell - 6, cell * n); g.fillStyle = '#7a3b10'; g.font = `bold ${cell * .2}px Bangers`; g.textAlign = 'center'; g.fillText('ROST', x0 + c * cell + cell / 2, y0 + cell * n / 2); }
   }
@@ -261,19 +277,35 @@ function drawMachine(cv, grid, n, opts) {
     const pts = w.cells.map(([c, r]) => [x0 + c * cell + cell / 2, y0 + r * cell + cell / 2]);
     for (const [col, lw] of [['#1A1A1A', cur ? 11 : 7], [(LINE(w.lid) || {}).col || '#FFC21A', cur ? 5 : 3]]) { g.strokeStyle = col; g.globalAlpha = cur ? 1 : .5; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
     g.globalAlpha = 1;
+    // Treffer-Schlag: weißer Slash fegt über die aktuelle Linie, Aufprall-Ringe an den Symbolen
+    const ft = o.focusAt ? now - o.focusAt : 1e9;
+    if (cur && ft < 420) {
+      const k = Math.min(1, ft / 260), a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
+      const hx = a[0] + dx * k, hy = a[1] + dy * k, tk = Math.max(0, k - .35), tx = a[0] + dx * tk, ty = a[1] + dy * tk, nl = Math.hypot(dx, dy) || 1, nx = -dy / nl * cell * .09, ny = dx / nl * cell * .09;
+      g.save(); g.globalAlpha = 1 - Math.max(0, (ft - 260) / 160); g.fillStyle = '#fff'; g.strokeStyle = '#1A1A1A'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx + nx, hy + ny); g.lineTo(hx + dx / nl * cell * .25, hy + dy / nl * cell * .25); g.lineTo(hx - nx, hy - ny); g.closePath(); g.fill(); g.stroke(); g.restore();
+    }
+    if (cur && ft < 700) { const q = ft / 700; g.save(); g.strokeStyle = (LINE(w.lid) || {}).col || '#FFC21A'; for (const p of pts) { g.globalAlpha = 1 - q; g.lineWidth = 6 * (1 - q) + 1; g.beginPath(); g.arc(p[0], p[1], cell * (.3 + .5 * q), 0, 7); g.stroke(); } g.restore(); }
   }
   // FREE-SPINS-Stempel
   if (o.scatter) { const fs = img('art/Symbols/freespins.png'); for (const k of o.scatter) { const c = Math.floor(k / 3), r = k % 3; if (fs.complete) g.drawImage(fs, x0 + c * cell + cell * .55, y0 + r * cell + cell * .05, cell * .42, cell * .42); } }
-  if (o.word) { g.save(); g.translate(x0 + cell * n * .75, y0 + cell * .35); g.rotate(-.12); g.font = `800 ${cell * .38}px Rounded`; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#1A1A1A'; g.strokeText(o.word, 0, 0); g.fillStyle = o.wordCol || '#FFC21A'; g.fillText(o.word, 0, 0); g.restore(); }
+  if (o.word) { const pop = 1 + .6 * Math.max(0, 1 - rt / 220); g.save(); g.translate(x0 + cell * n * .75, y0 + cell * .35); g.rotate(-.12); g.scale(pop, pop); g.font = `800 ${cell * (o.huge ? .46 : .38)}px Rounded`; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#1A1A1A'; g.strokeText(o.word, 0, 0); g.fillStyle = o.wordCol || '#FFC21A'; g.fillText(o.word, 0, 0); g.restore(); }
   if (o.freeWon) { g.save(); g.font = `${cell * .5}px Bangers`; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#1A1A1A'; g.strokeText('FREE SPINS! +' + o.freeWon, W / 2, H / 2); g.fillStyle = '#FFC21A'; g.fillText('FREE SPINS! +' + o.freeWon, W / 2, H / 2); g.restore(); }
   return { x0, y0, cell };
 }
+const fx = { focus: -1, focusAt: 0 };
 function drawReels() {
   if (!st.hasRun || screen !== 'game') return;
   const r = R(), L = st.last, showWins = awaitResolve && L && L.wins.length && !spinning;
   const winCells = showWins ? new Set(L.wins.flatMap(w => w.cells.map(([c, rr]) => c + ',' + rr))) : null;
-  const word = awaitResolve && !spinning && L ? (L.wins.length ? (L.total >= st.target * .4 || L.wins.length >= 3 ? 'ドドドドッ!!' : 'ドン!') : 'シーン…') : '';
-  return drawMachine($('reels'), st.grid, r.field, { anim: reelAnim, winCells, wins: showWins ? L.wins : null, focus: tally.focus >= 0 ? tally.focus : Math.floor(performance.now() / 1250) % Math.max(1, L ? L.wins.length : 1), scatter: awaitResolve && !spinning ? r.scatter : null, freeWon: awaitResolve && !spinning && performance.now() - resolveAt < 3000 ? r.freeWon : 0, word, wordCol: L && !L.wins.length ? '#fff' : '#FFC21A', held: r.held, rusted: st.rusted });
+  const now = performance.now(), res = awaitResolve && !spinning && L;
+  const huge = res && L.wins.length && L.total >= st.target, big = res && L.wins.length && (L.total >= st.target * .4 || L.wins.length >= 3);
+  const word = res ? (L.wins.length ? (huge ? 'ゴゴゴゴゴ!!!' : big ? 'ドドドドッ!!' : 'ドン!') : 'シーン…') : '';
+  const focus = tally.focus >= 0 ? tally.focus : Math.floor(now / 1250) % Math.max(1, L ? L.wins.length : 1);
+  if (!showWins) fx.focus = -1; else if (focus !== fx.focus) { fx.focus = focus; fx.focusAt = now; }
+  const rt = res ? now - resolveAt : 1e9, kick = huge ? 9 : big ? 5 : L && L.wins && L.wins.length ? 2.5 : 0;
+  const shake = spinning ? 1.2 : rt < 450 ? kick * (1 - rt / 450) : 0, speed = spinning ? .55 : big && rt < 1600 ? (huge ? .8 : .55) * (1 - rt / 1600) : 0;
+  return drawMachine($('reels'), st.grid, r.field, { anim: reelAnim, winCells, wins: showWins ? L.wins : null, focus, focusAt: fx.focusAt, resolveAt: res ? resolveAt : 0, huge, shake: M().settings.reduce ? 0 : shake, speed, scatter: awaitResolve && !spinning ? r.scatter : null, freeWon: awaitResolve && !spinning && performance.now() - resolveAt < 3000 ? r.freeWon : 0, word, wordCol: L && !L.wins.length ? '#fff' : huge ? '#FF4A3D' : '#FFC21A', held: r.held, rusted: st.rusted });
 }
 function loop() { if (screen === 'game' && (spinning || awaitResolve)) drawReels(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
