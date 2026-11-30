@@ -114,9 +114,9 @@ function menu() {
   const btn = (n, label, hot, fn) => { const b = h('div', 'mbtn' + (hot ? ' hot' : ''), `<span class="num">${n}</span><span class="lbl">${label}</span>`); b.onclick = () => { Snd.sfx(0); fn(); }; box.appendChild(b); return b; };
   const sub = (html) => { const s = h('div', 'msub', html); box.appendChild(s); return s; };
   btn('01', 'STORY-MODUS', true, () => startMode('story', !saves.story));
-  if (saves.story) { const s = sub(`<span class="caption">WEITERLESEN · KAPITEL ${saves.story.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neue Geschichte?', 'Der laufende Story-Run geht verloren.', () => startMode('story', true)); }
+  if (saves.story) { const s = sub(`<span class="caption">WEITERLESEN · KAPITEL ${saves.story.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neue Geschichte?', 'Der laufende Story-Run geht verloren.', () => startMode('story', true)); const c = s.querySelector('.caption'); c.style.cursor = 'pointer'; c.onclick = () => { Snd.sfx(0); startMode('story', false); }; }
   btn('02', 'ENDLOSMODUS', false, () => startMode('endless', !saves.endless));
-  if (saves.endless) { const s = sub(`<span class="caption cyan">WEITERSPIELEN · ABSCHNITT ${saves.endless.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neuer Endlos-Run?', 'Der laufende Endlos-Run geht verloren.', () => startMode('endless', true)); }
+  if (saves.endless) { const s = sub(`<span class="caption cyan">WEITERSPIELEN · ABSCHNITT ${saves.endless.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neuer Endlos-Run?', 'Der laufende Endlos-Run geht verloren.', () => startMode('endless', true)); const c = s.querySelector('.caption'); c.style.cursor = 'pointer'; c.onclick = () => { Snd.sfx(0); startMode('endless', false); }; }
   else if (m.stats && m.stats.endless_bestAnte) sub(`<span class="caption cyan">REKORD: ABSCHNITT ${m.stats.endless_bestAnte} · ${num(m.stats.endless_bestScore)} PUNKTE</span>`);
   const nAch = (m.unlocked || []).filter(u => IDX.achievements[u]).length;
   btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, false, () => progress('story'));

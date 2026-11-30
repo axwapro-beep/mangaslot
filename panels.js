@@ -1,18 +1,38 @@
 // MangaSlot Web – Fenster (Shop, Editor, Karten, Übersicht, Einstellungen), Fortschritt, Zusammenfassung, Manga-Seiten.
 'use strict';
-let panelKind = '';
+let panelKind = '', backToShop = false;
 function openPanel(kind, build, wide) {
-  panelKind = kind; const p = $('panel'); p.className = 'ink-panel panel' + (wide ? ' wide' : ''); p.innerHTML = ''; build(p);
-  $('overlay').classList.remove('hidden');
+  const p = $('panel'), same = panelKind === kind && !$('overlay').classList.contains('hidden'), keep = same ? p.scrollTop : 0;
+  if (panelKind === 'shop' && (kind === 'editor' || kind === 'cards')) backToShop = true;   // aus dem Shop geöffnet → danach zurück in den Shop
+  else if (kind === 'shop') backToShop = false;
+  panelKind = kind; p.className = 'ink-panel panel' + (wide ? ' wide' : ''); p.innerHTML = ''; build(p);
+  $('overlay').classList.remove('hidden'); p.scrollTop = keep;   // nach Kauf/Umbau bleibt die Scroll-Position erhalten
 }
-function closePanel() { $('overlay').classList.add('hidden'); panelKind = ''; if (typeof renderGame === 'function' && screen === 'game') renderGame(); }
+function closePanel() {
+  $('overlay').classList.add('hidden'); const wasKind = panelKind; panelKind = '';
+  if (backToShop && wasKind !== 'shop' && typeof R === 'function' && st.hasRun && R().phase === 'shop' && screen === 'game') { backToShop = false; return openShop(); }
+  backToShop = false;
+  if (typeof renderGame === 'function' && screen === 'game') renderGame();
+}
 $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && panelKind !== 'shop' && panelKind !== 'confirm') closePanel(); });
 function band(eye, title, closeLabel = 'Schließen', onClose = closePanel) {
   const b = h('div', 'title-band', `<span class="eye">${esc(eye)}</span><h2>${esc(title)}</h2>`);
   if (closeLabel) { const c = h('button', 'btn', esc(closeLabel)); c.onclick = () => { Snd.sfx(0); onClose(); }; b.appendChild(c); }
   return b;
 }
-function button(label, cls, fn, disabled) { const b = h('button', 'btn ' + (cls || ''), esc(label)); b.disabled = !!disabled; b.onclick = () => { Snd.sfx(0); fn(); }; return b; }
+// Gesperrte Knöpfe bleiben antippbar und sagen, warum es gerade nicht geht (statt still nichts zu tun)
+function button(label, cls, fn, disabled, why) {
+  const b = h('button', 'btn ' + (cls || '') + (disabled ? ' off' : ''), esc(label)); b.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+  b.onclick = () => { if (disabled) { Snd.sfx(7); toast(why || offReason(label)); return; } Snd.sfx(0); fn(); }; return b;
+}
+function offReason(label) {
+  if (/zu teuer|würfeln/i.test(label)) return 'Dafür reicht dein Geld nicht.';
+  if (/Gekauft/.test(label)) return 'Schon gekauft.';
+  if (/Sammlung voll/.test(label)) return 'Alle Joker-Plätze und die Reserve sind voll. Verkaufe zuerst einen Joker (Karten).';
+  if (/Karten voll/.test(label)) return 'Alle Kartenplätze sind voll. Setze zuerst eine Karte ein.';
+  if (st.hasRun && !st.canEquip) return 'Das geht nur im Shop oder vor dem ersten Dreh eines Blinds.';
+  return 'Das geht gerade nicht.';
+}
 function confirmBox(title, text, yes, yesLabel = 'Ja', noLabel = 'Abbrechen', no) {
   openPanel('confirm', p => {
     p.appendChild(band('Bestätigen', title, null));
@@ -173,7 +193,7 @@ function openCards(consIdx, sel) {
     r.cons.forEach((id, i) => {
       const c = CARD(id), e = h('div', 'entry', `<img src="art/Icons/${id}.png" onerror="this.src='art/Icons/upg.png'"><div><div class="t" style="color:${RAR[c.rar]}">${esc(c.name)}</div><div class="s">${esc(c.fx)}</div></div>`);
       const sym = c.kind === 'symbol';
-      e.appendChild(button(sym ? 'Ziel wählen' : 'Einsetzen', 'primary', () => { if (sym) openTarget(i); else { cmd({ op: 'useCard', i }); toast(st.res.msg || (st.res.ok ? 'Karte eingesetzt' : 'Geht gerade nicht')); autosave(); renderGame(); openCards(); } }));
+      e.appendChild(button(sym ? 'Ziel wählen' : 'Einsetzen', 'primary', () => { if (sym) openTarget(i); else { cmd({ op: 'useCard', i }); toast(st.res.msg || (st.res.ok ? 'Karte eingesetzt' : r.phase === 'shop' ? 'Diese Karte wirkt im Blind. Setze sie nach „WEITER“ vor dem Drehen ein.' : 'Geht gerade nicht')); autosave(); renderGame(); openCards(); } }));
       gc.appendChild(e);
     });
     if (!r.cons.length) gc.appendChild(h('div', 'faint', 'Keine Verbrauchskarten. Im Shop gibt es welche.'));
@@ -193,9 +213,10 @@ function openTarget(ci) {
       r.reels[rc].forEach((x, i) => { if (!x) return; const id = symId(x); const e = h('div', 'icell', `<img src="art/Symbols/${id}.png">Platz ${i + 1}`); e.title = JSON.parse(Core.inst(x)).name; e.onclick = () => { if (!st.rusted[rc]) apply(true, rc, i, ''); }; row.appendChild(e); });
       p.appendChild(row);
     }
-    if (r.inv.length) {
+    const invList = Array.isArray(r.inv) ? r.inv : Object.entries(r.inv || {}).filter(([, c]) => c > 0);   // Inventar kommt als Objekt {Symbol: Anzahl}
+    if (invList.length) {
       p.appendChild(h('div', 'eyebrow', 'Inventar'));
-      const row = h('div', 'inv'); r.inv.forEach(([key, cnt]) => { const e = h('div', 'icell', `<img src="art/Symbols/${symId(key)}.png">×${cnt}`); e.onclick = () => apply(false, -1, -1, key); row.appendChild(e); }); p.appendChild(row);
+      const row = h('div', 'inv'); invList.forEach(([key, cnt]) => { const e = h('div', 'icell', `<img src="art/Symbols/${symId(key)}.png">×${cnt}`); e.onclick = () => apply(false, -1, -1, key); row.appendChild(e); }); p.appendChild(row);
     }
   });
 }
