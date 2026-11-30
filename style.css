@@ -290,3 +290,22 @@ input[type=range] { width: 180px; accent-color: var(--red); }
 @media (max-width: 900px) { .jgrid { grid-template-columns: repeat(6, 1fr); } }
 @media (max-width: 480px) { .jgrid { grid-template-columns: repeat(5, 1fr); gap: 4px; } }
 @media (min-width: 1000px) and (min-height: 501px) { .actionbar .spin { min-width: 400px; } }
+
+/* ---- Handy-Feinschliff (2026-11-30) ---- */
+@media (max-width: 700px) {
+  .page { padding: 6px 10px 10px 6px !important; gap: 8px !important; }
+  .page .mpanel { transform: skewX(-1deg); box-shadow: 4px 4px 0 #111; }
+  .page .mpanel:nth-child(even) { transform: skewX(1deg); }
+  .mpanel img.ch { filter: drop-shadow(5px 4px 0 rgba(0,0,0,.85)); }
+  #scr-progress .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  #scr-progress .tabs::-webkit-scrollbar { display: none; }
+  #scr-progress .tabs .btn { flex: 0 0 auto; white-space: nowrap; }
+  .boss-head { margin: 2px 0 4px; } .boss-head img { width: 36px; height: 36px; } .boss-head .bh-vs, .boss-head .bh-hp { font-size: 18px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .page .mpanel { box-shadow: 4px 4px 0 #111; }
+  .mpanel .cap { top: 4px; left: 4px; padding: 2px 6px; font-size: 10px; max-width: 60%; }
+  .mpanel .bub { bottom: 6%; right: 4%; padding: 3px 8px; font-size: 10px; border-radius: 12px; max-width: 58%; }
+  .mpanel .bub b { font-size: 8px; margin: -9px 0 2px; }
+  .mpanel .sfx { font-size: 26px; }
+}
