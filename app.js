@@ -197,6 +197,7 @@ function renderSpinBtn() {
   const r = R(), b = $('spin-btn');
   b.textContent = r.phase === 'shop' ? 'ZUM SHOP' : spinning ? 'STOPP' : r.freeSpins > 0 ? `FREISPIEL (${r.freeSpins})` : 'DREHEN';
   b.disabled = !(spinning || awaitResolve || r.phase === 'shop' || r.spins > 0 || r.freeSpins > 0);
+  const lv = $('lever'); if (lv) { $('lever-lbl').textContent = b.textContent; lv.classList.toggle('off', b.disabled); lv.classList.toggle('shop', r.phase === 'shop'); }
   document.querySelectorAll('.actionbar .btn.ghost').forEach(x => { if (x.dataset.act === 'editor' || x.dataset.act === 'settings') x.disabled = spinning || awaitResolve; });
 }
 function jokerFireClass(id) { return (tally.active && tally.pulseId === id && performance.now() - tally.pulseT < 420) || (firedJokers.has(id) && !tally.active && performance.now() - firedT < 600); }
@@ -235,7 +236,7 @@ function renderStatus() {
     const shown = tally.active && tally.running ? tallyShownTotal() : L.total;
     s.innerHTML = `<div class="calc">${esc((LINE(cur.lid) || {}).name)} · ${cur.kind === 'triple' ? '3×' : '2×'} ${esc((SYM(cur.target) || {}).name || '')} · ${num(cur.chips)} Chips × ${dec(cur.mult)} Mult = ${num(cur.score)}</div><div><span class="big">${tally.active && tally.running && shown < .5 ? '...' : '+' + num(shown)}</span> ${L.sm > 1.0001 ? `<b class="red">Dreh ×${dec(L.sm)}</b>` : ''} ${L.money > 0 ? `<b class="red">+$${L.money}</b>` : ''}</div>`;
   } else if (awaitResolve && L) s.innerHTML = `<div class="big" style="color:var(--coral)">KEIN TREFFER${L.money > 0 ? ' · +$' + L.money : ''}</div>`;
-  else s.innerHTML = `<div class="idle">${r.phase === 'shop' ? 'BLIND GESCHAFFT – AB IN DEN SHOP' : 'BEREIT – ANTIPPEN ZUM DREHEN'}</div>`;
+  else s.innerHTML = `<div class="idle">${r.phase === 'shop' ? 'BLIND GESCHAFFT – AB IN DEN SHOP' : 'BEREIT – HEBEL ZIEHEN'}</div>`;
 }
 
 // ---------------- Walzen (Canvas) ----------------
@@ -398,6 +399,19 @@ function bossIntro(force) {
   band.classList.remove('hidden'); Snd.sfx(10);
   band.querySelector('button').onclick = () => { band.classList.add('hidden'); Snd.sfx(0); };
 }
+// Hebel an der Seite des Automaten: antippen oder nach unten ziehen löst den Dreh aus
+(() => {
+  const lv = $('lever'), arm = lv.querySelector('.lever-arm'); let drag = null, anim = false;
+  const set = a => { arm.style.transform = `perspective(420px) rotateX(${-a}deg)`; };
+  const pull = () => {
+    if (anim) return; anim = true; arm.style.transition = 'transform .16s ease-in'; set(150);
+    setTimeout(() => { $('spin-btn').click(); arm.style.transition = 'transform .45s cubic-bezier(.3,1.6,.5,1)'; set(0); setTimeout(() => { anim = false; arm.style.transition = ''; }, 460); }, 170);
+  };
+  lv.addEventListener('pointerdown', e => { if (anim) return; drag = { y: e.clientY, h: arm.offsetHeight || 120, a: 0 }; lv.setPointerCapture(e.pointerId); arm.style.transition = ''; e.preventDefault(); });
+  lv.addEventListener('pointermove', e => { if (!drag) return; drag.a = Math.max(0, Math.min(150, (e.clientY - drag.y) / drag.h * 180)); set(drag.a); });
+  const up = () => { if (!drag) return; const d = drag; drag = null; if (d.a > 70 || d.a < 8) { set(d.a); pull(); } else { arm.style.transition = 'transform .3s ease-out'; set(0); } };
+  lv.addEventListener('pointerup', up); lv.addEventListener('pointercancel', () => { drag = null; set(0); });
+})();
 $('spin-btn').onclick = () => { if (!$('boss-band').classList.contains('hidden')) { $('boss-band').classList.add('hidden'); return; } doSpin(); };
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
   const a = b.dataset.act; Snd.sfx(0);

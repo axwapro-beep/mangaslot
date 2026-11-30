@@ -333,3 +333,25 @@ input[type=range] { width: 180px; accent-color: var(--red); }
 @media (orientation: portrait) and (max-width: 900px) { #scr-game.boss #reels { height: min(72vw, 330px); } }
 .ed-helpbtn { margin: 8px 0 0 10px; padding: 4px 12px; font-size: 13px; } .ed-help { margin-top: 10px; padding: 12px 14px; background: #fff8d6; } .ed-help ol { margin: 8px 0 6px 18px; padding: 0; } .ed-help li { margin: 3px 0; font-size: 14px; } @media (max-width: 700px) { .ed-help li { font-size: 12px; } .ed-helpbtn { margin: 6px 0 0; } }
 .btn.off { opacity: .45; box-shadow: none; cursor: not-allowed; } .btn.off:active { transform: none; } .msub .caption[style*="cursor"]:active { transform: scale(.97); }
+
+/* ---- Hebel statt Dreh-Knopf (2026-11-30) ---- */
+.machine { position: relative; padding-right: 74px; }
+.lever { position: absolute; right: 8px; top: 18%; width: 58px; height: 62%; min-height: 170px; max-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: grab; touch-action: none; user-select: none; z-index: 3; }
+.lever:active { cursor: grabbing; }
+.lever-arm { position: relative; flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; will-change: transform; }
+.lever-ball { position: absolute; top: 0; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); background: radial-gradient(circle at 35% 30%, #fff 0 12%, #ff6a5c 13% 45%, #c8261c 75%); box-shadow: 3px 3px 0 var(--line); }
+.lever-rod { position: absolute; top: 20px; bottom: 0; width: 12px; border: 3px solid var(--line); border-bottom: none; background: linear-gradient(90deg, #8a8f99, #f2f4f7 45%, #9aa0aa); }
+.lever-base { width: 46px; height: 34px; border: 3px solid var(--line); border-radius: 6px; background: repeating-linear-gradient(45deg, #222 0 4px, #2d2d2d 4px 8px); box-shadow: 3px 3px 0 var(--line); margin-top: -2px; }
+.lever-lbl { margin-top: 6px; font-family: Bangers; font-size: 15px; letter-spacing: .03em; background: var(--red); color: #fff; border: 2px solid var(--line); padding: 1px 6px; white-space: nowrap; transform: rotate(-4deg); }
+.lever.shop .lever-lbl { background: var(--mint, #1aa36b); }
+.lever.off { opacity: .5; cursor: not-allowed; }
+.actionbar .spin { display: none !important; }
+@media (orientation: portrait) and (max-width: 900px) {
+  .machine { padding-right: 56px; }
+  #reels { height: min(76vw, 340px); } #scr-game.boss #reels { height: min(66vw, 300px); }
+  .lever { right: 4px; width: 46px; top: 16%; min-height: 150px; }
+  .lever-ball { width: 32px; height: 32px; } .lever-rod { top: 16px; width: 10px; } .lever-base { width: 38px; height: 28px; }
+  .lever-lbl { font-size: 11px; padding: 1px 4px; }
+  #scr-game.active { padding-bottom: 80px !important; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .machine { padding-right: 56px; } .lever { width: 46px; min-height: 120px; top: 12%; } .lever-ball { width: 28px; height: 28px; } .lever-rod { top: 14px; width: 9px; } .lever-base { width: 36px; height: 24px; } .lever-lbl { font-size: 11px; } }
