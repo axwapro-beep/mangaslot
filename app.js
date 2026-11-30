@@ -412,6 +412,17 @@ function bossIntro(force) {
   lv.addEventListener('pointerup', up); lv.addEventListener('pointercancel', () => { drag = null; set(0); });
   set(0);
 })();
+// Handy: Antippen der oberen Anzeige öffnet ein Feld mit allen Details (Boss-Regel, Linien, letzter Dreh, Erklärung)
+$('hud-stats').addEventListener('click', () => {
+  if (!st.hasRun || !matchMedia('(orientation: portrait) and (max-width: 900px)').matches || spinning) return;
+  const r = R(), rule = st.bossOn ? bossText(r.boss.id) + (r.boss.extra ? ' + ' + bossText(r.boss.extra) : '') : '';
+  openPanel('details', p => {
+    p.appendChild(band(`Abschnitt ${r.ante}`, upper(blindName(r) || '')));
+    if (rule) p.appendChild(h('p', 'red', `<b>Boss-Regel:</b> ${esc(rule)}`));
+    p.appendChild(h('p', '', `<b>Punkte:</b> ${num(R().score)} von ${num(st.target)} · <b>Drehs:</b> ${r.spins} · <b>Geld:</b> $${r.money}${r.freeSpins > 0 ? ` · <b>Freispiele:</b> ${r.freeSpins}` : ''}`));
+    p.appendChild(h('div', 'details-body', $('hud-info').innerHTML));
+  });
+});
 $('spin-btn').onclick = () => { if (!$('boss-band').classList.contains('hidden')) { $('boss-band').classList.add('hidden'); return; } doSpin(); };
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
   const a = b.dataset.act; Snd.sfx(0);

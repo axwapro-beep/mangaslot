@@ -362,3 +362,38 @@ input[type=range] { width: 180px; accent-color: var(--red); }
 .machine { padding-right: 106px; }
 @media (orientation: portrait) and (max-width: 900px) { .machine { padding-right: 62px; } .lever { width: 60px; right: 0; top: 46%; } .lever-img { width: 60px; height: 193px; } }
 @media (max-height: 500px) and (orientation: landscape) { .machine { padding-right: 52px; } .lever { width: 48px; top: 48%; } .lever-img { width: 48px; height: 155px; } }
+
+/* ---- Handy hochkant: alles auf einer Seite, kein Scrollen (2026-12-01) ---- */
+@media (orientation: portrait) and (max-width: 900px) {
+  #scr-game.active { height: 100%; height: 100dvh; overflow: hidden !important; gap: 6px; padding: 6px 6px calc(58px + env(safe-area-inset-bottom)) !important; }
+  #scr-game.active > * { flex-shrink: 0; }
+  .hud-left { flex: 0 0 auto; }
+  #hud-stats { padding: 5px 9px 6px; cursor: pointer; position: relative; }
+  #hud-stats > :nth-child(3) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 54px; }
+  #hud-stats::after { content: 'ⓘ Details'; position: absolute; right: 8px; bottom: 6px; font-size: 10px; font-weight: 800; color: var(--mute); }
+  #hud-stats .statrow .v { font-size: 18px; } .score-big { font-size: 24px; } #hud-stats > :nth-child(2) { font-size: 18px; }
+  .machine-col { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; }
+  .machine { flex: 1 1 auto !important; min-height: 0; padding-top: 2px; padding-bottom: 6px; }
+  .marquee { padding: 0; } .bulbs { display: none; } .mlogo { font-size: 20px; }
+  #reels, #scr-game.boss #reels { flex: 1 1 auto !important; height: auto !important; min-height: 140px; }
+  .status { min-height: 34px; margin-top: 4px; padding: 2px 4px; } .status .idle { font-size: 12px; } .status .big { font-size: 18px; } .status .calc { font-size: 10px; }
+  .boss-head { margin: 0 0 3px; padding: 2px 6px 2px 2px; } .boss-head img { width: 28px; height: 28px; } .boss-head .bh-vs, .boss-head .bh-hp { font-size: 15px; } .boss-head .bh-bar { height: 7px; }
+  .lever { top: 50%; transform: translateY(-50%); }
+  /* Joker und Karten nebeneinander als schmale Leiste, Namen per Antippen */
+  .hud-right { flex: 0 0 auto !important; flex-direction: row !important; gap: 6px; }
+  .hud-right > .ink-panel { padding: 4px 6px 5px !important; min-width: 0; }
+  .hud-right > .ink-panel:first-child { flex: 2 1 0; } .hud-right > .ink-panel:last-child { flex: 1 1 0; }
+  .hud-right .ph { margin-bottom: 3px; } .hud-right .ph .caption { font-size: 9px; padding: 1px 5px; } .hud-right .ph span:last-child { font-size: 11px; }
+  .joker-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)) !important; gap: 3px !important; }
+  .joker-grid .jcard { padding: 0; } .joker-grid .jcard .nm { display: none; }
+  .joker-grid .jcard .art { aspect-ratio: 1; min-height: 0; height: auto; }
+  .joker-grid .jcard .val { font-size: 8px; padding: 0 2px; }
+  .card-row { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .card-row .ccard { font-size: 0; padding: 2px; min-height: 30px; height: 34px; display: flex; align-items: center; justify-content: center; }
+  .card-row .ccard img { width: 26px; height: 26px; margin: 0; }
+  .card-row .ccard.empty { font-size: 14px; }
+  .actionbar { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; }
+  .actionbar .btn.ghost { min-height: 38px !important; font-size: 12px !important; }
+  #tally-wrap.show { bottom: calc(60px + env(safe-area-inset-bottom)) !important; } #tally { height: 240px; }
+}
+@media (orientation: portrait) and (max-width: 900px) { .joker-grid .jcard .art { padding: 1px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); } .joker-grid .jcard.empty .art { font-size: 14px; } .card-row .ccard.empty { min-height: 30px; height: 34px; } .joker-grid .jcard.fire { transform: translateY(-4px) scale(1.15); } .details-body .line-row { display: flex; align-items: center; gap: 6px; } .details-body .line-row i { width: 14px; height: 4px; display: inline-block; } }
