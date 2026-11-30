@@ -78,7 +78,6 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove(
     D = JSON.parse(dataText); STORY = JSON.parse(storyText);
     for (const k of ['jokers', 'symbols', 'cards', 'lines', 'upgrades', 'bosses', 'modes', 'achievements']) IDX[k] = idx(D[k]);
     if (Api.loggedIn && await Api.check()) return enterAccount();
-    if (Api.guest) return enterAccount();
     loginScreen();
   } catch (e) { $('load-msg').textContent = 'Fehler beim Laden: ' + e.message; console.error(e); }
 })();
@@ -90,7 +89,6 @@ function loginScreen() {
   const setMode = r => { regMode = r; $('login-title').textContent = r ? 'ACCOUNT ERSTELLEN' : 'ANMELDEN'; $('login-switch').textContent = r ? 'Schon einen Account? Anmelden' : 'Noch kein Account? Jetzt registrieren'; $('login-pass').autocomplete = r ? 'new-password' : 'current-password'; $('login-err').textContent = ''; };
   setMode(false);
   $('login-switch').onclick = e => { e.preventDefault(); setMode(!regMode); };
-  $('login-guest').onclick = e => { e.preventDefault(); Api.playAsGuest(); enterAccount(); };
   $('login-form').onsubmit = async e => {
     e.preventDefault(); const u = $('login-user').value.trim(), p = $('login-pass').value;
     $('login-err').textContent = ''; $('login-go').disabled = true;
@@ -123,7 +121,7 @@ function menu() {
   const nAch = (m.unlocked || []).filter(u => IDX.achievements[u]).length;
   btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, false, () => progress('story'));
   btn('04', 'EINSTELLUNGEN', false, () => { openSettings(); });
-  btn('05', Api.guest ? 'ANMELDEN' : 'ABMELDEN', false, () => Api.guest ? (Api.logout(), loginScreen()) : logout());
+  btn('05', 'ABMELDEN', false, () => logout());
   $('menu-foot').innerHTML = `<span class="caption red">BOSSE BESIEGT: ${(m.stats && m.stats.bossWins) || 0}</span><span class="caption">${(m.stats && m.stats.runs) || 0} RUNS</span>`;
   menuReels();
 }
