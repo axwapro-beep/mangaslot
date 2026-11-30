@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F2ECDF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MangaSlot</title>
+<link rel="icon" href="art/Icons/jester.png">
+<link rel="stylesheet" href="style.css?v=11301854">
+</head>
+<body>
+<div id="app">
+  <!-- Ladebildschirm -->
+  <section id="scr-load" class="screen active"><div class="logo"><span class="l1">MANGA</span><span class="l2">SLOT</span></div><p id="load-msg">Lade …</p></section>
+
+  <!-- Anmeldung -->
+  <section id="scr-login" class="screen">
+    <div class="logo small"><span class="l1">MANGA</span><span class="l2">SLOT</span></div>
+    <div class="ink-panel login-card tilt-l">
+      <div class="title-band"><span class="eye">ROGUELIKE · SPIELAUTOMAT</span><h2 id="login-title">ANMELDEN</h2></div>
+      <form id="login-form" autocomplete="on">
+        <label>Benutzername<input id="login-user" name="username" autocomplete="username" maxlength="20" required></label>
+        <label>Passwort<input id="login-pass" name="password" type="password" autocomplete="current-password" maxlength="72" minlength="6" required></label>
+        <p id="login-err" class="err"></p>
+        <button class="btn primary big" type="submit" id="login-go">LOS GEHT'S</button>
+      </form>
+      <p class="switch"><a href="#" id="login-switch">Noch kein Account? Jetzt registrieren</a></p>
+      <p class="switch"><a href="#" id="login-guest">Ohne Account spielen (nur auf diesem Gerät)</a></p>
+    </div>
+  </section>
+
+  <!-- Hauptmenü -->
+  <section id="scr-menu" class="screen">
+    <div class="menu-top"><span class="caption">KAPITEL <b id="menu-ch">1</b></span><span class="caption red">ROGUELIKE · SPIELAUTOMAT</span><span class="user-chip" id="menu-user"></span><button class="btn ghost" id="mute-menu" title="Musik an/aus (M)">♪</button></div>
+    <div class="menu-body">
+      <div class="menu-left">
+        <div class="logo"><span class="l1">MANGA</span><span class="l2">SLOT</span></div>
+        <p class="bubble">Bau dir deinen eigenen Automaten aus Symbolen, Jokern und Gewinnlinien – und schaffe jedes Punktziel, bevor die Drehs ausgehen!</p>
+        <div class="menu-buttons" id="menu-buttons"></div>
+        <div class="menu-foot" id="menu-foot"></div>
+      </div>
+      <div class="menu-right"><div class="sfx-word">ガシャン!</div><canvas id="menu-reels"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section id="scr-game" class="screen">
+    <div class="hud-left">
+      <div class="ink-panel tilt-l" id="hud-stats"></div>
+      <div id="tally-wrap"><canvas id="tally"></canvas></div>
+      <div class="ink-panel tilt-r" id="hud-info"></div>
+    </div>
+    <div class="machine-col">
+      <div id="boss-band" class="boss-band hidden"></div>
+      <div class="machine ink-panel">
+        <div class="marquee"><div class="bulbs" id="bulbs"></div><div class="mlogo">MANGASLOT</div></div>
+        <canvas id="reels"></canvas>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="ink-panel tilt-r"><div class="ph"><span class="caption mint">JOKER</span><span id="joker-count"></span></div><div id="joker-grid" class="joker-grid"></div></div>
+      <div class="ink-panel tilt-l"><div class="ph"><span class="caption cyan">KARTEN</span><span id="card-count"></span></div><div id="card-row" class="card-row"></div></div>
+    </div>
+    <div class="actionbar">
+      <button class="btn ghost" data-act="editor">Editor</button>
+      <button class="btn ghost" data-act="cards">Karten</button>
+      <button class="btn primary spin" id="spin-btn">DREHEN</button>
+      <button class="btn ghost" data-act="info">Übersicht</button>
+      <button class="btn ghost" data-act="settings">Einstellungen</button>
+    </div>
+    <button class="btn ghost menu-btn" data-act="menu">MENÜ</button>
+    <button class="btn ghost mute-btn" id="mute-game" title="Musik an/aus (M)">♪</button>
+  </section>
+
+  <!-- Manga-Seiten (Story) -->
+  <section id="scr-story" class="screen">
+    <div id="page" class="page"></div>
+    <div class="page-bar"><button class="btn" id="pg-prev">Zurück</button><span id="pg-num" class="pg-num"></span><button class="btn primary" id="pg-next">UMBLÄTTERN</button><button class="btn" id="pg-skip">Überspringen</button></div>
+  </section>
+
+  <!-- Fortschritt -->
+  <section id="scr-progress" class="screen">
+    <div class="title-band wide"><span class="eye">ALLES, WAS DU ERREICHT HAST</span><h2>FORTSCHRITT</h2><button class="btn" data-act="menu">Zurück</button></div>
+    <div class="ink-panel progress-body"><div class="tabs" id="prog-tabs"></div><div id="prog-content"></div></div>
+  </section>
+
+  <!-- Zusammenfassung -->
+  <section id="scr-summary" class="screen"><div class="ink-panel summary" id="summary"></div></section>
+
+  <!-- Fenster (Shop, Editor, Karten, …) -->
+  <div id="overlay" class="overlay hidden"><div id="panel" class="ink-panel panel"></div></div>
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="config.js"></script>
+<script src="core/core.js?v=11301854"></script>
+<script src="api.js?v=11301854"></script>
+<script src="app.js?v=11301854"></script>
+<script src="panels.js?v=11301854"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+// MangaSlot Web – Fenster (Shop, Editor, Karten, Übersicht, Einstellungen), Fortschritt, Zusammenfassung, Manga-Seiten.
+'use strict';
+let panelKind = '';
+function openPanel(kind, build, wide) {
+  panelKind = kind; const p = $('panel'); p.className = 'ink-panel panel' + (wide ? ' wide' : ''); p.innerHTML = ''; build(p);
+  $('overlay').classList.remove('hidden');
+}
+function closePanel() { $('overlay').classList.add('hidden'); panelKind = ''; if (typeof renderGame === 'function' && screen === 'game') renderGame(); }
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && panelKind !== 'shop' && panelKind !== 'confirm') closePanel(); });
+function band(eye, title, closeLabel = 'Schließen', onClose = closePanel) {
+  const b = h('div', 'title-band', `<span class="eye">${esc(eye)}</span><h2>${esc(title)}</h2>`);
+  if (closeLabel) { const c = h('button', 'btn', esc(closeLabel)); c.onclick = () => { Snd.sfx(0); onClose(); }; b.appendChild(c); }
+  return b;
+}
+function button(label, cls, fn, disabled) { const b = h('button', 'btn ' + (cls || ''), esc(label)); b.disabled = !!disabled; b.onclick = () => { Snd.sfx(0); fn(); }; return b; }
+function confirmBox(title, text, yes, yesLabel = 'Ja', noLabel = 'Abbrechen', no) {
+  openPanel('confirm', p => {
+    p.appendChild(band('Bestätigen', title, null));
+    p.appendChild(h('p', 'muted', esc(text)));
+    const r = h('div', 'rowbtns'); r.appendChild(button(noLabel, '', () => { closePanel(); if (no) no(); })); const y = button(yesLabel, 'primary grow', () => { closePanel(); yes(); }); r.appendChild(y); p.appendChild(r);
+  });
+}
+
+// ---------------- Shop ----------------
+function itemKind(it) { if (it.t === 'joker') return 'Joker · ' + rarName(J(it.id).rar); if (it.t === 'sym') return 'Symbol · ' + rarName(SYM(it.id).rar); if (it.t === 'lvl') return 'Symbol-Level'; if (it.t === 'line') return 'Gewinnlinie'; if (it.t === 'slot') return 'Walzenplatz'; if (it.t === 'upg') return 'Automaten-Upgrade'; if (it.id === 'feld6') return 'Verbrauchskarte · Einmalig'; return 'Verbrauchskarte · ' + rarName(CARD(it.id).rar); }
+function itemColor(it) { if (it.t === 'joker') return RAR[J(it.id).rar]; if (it.t === 'sym') return RAR[SYM(it.id).rar]; if (it.t === 'cons') return RAR[CARD(it.id).rar]; return 'var(--cyan)'; }
+function itemName(r, it) { if (it.t === 'joker') return J(it.id).name; if (it.t === 'sym') return SYM(it.id).name; if (it.t === 'lvl') return `${SYM(it.id).name} Level ${(r.lvl[it.id] || 0) + 1}`; if (it.t === 'line') return LINE(it.id).name; if (it.t === 'slot') return `Walze ${it.reel + 1}: Platz ${r.reels[it.reel].length + 1}`; if (it.t === 'upg') return `${UPG(it.id).name} (${(r.upg[it.id] || 0) + 1}/${UPG(it.id).max})`; return CARD(it.id).name; }
+function itemFx(it) { if (it.t === 'joker') return J(it.id).fx; if (it.t === 'sym') { const s = SYM(it.id); return `${s.chips} Chips. ${s.fx}`; } if (it.t === 'lvl') return `+${SYM(it.id).levelChips} Chips pro Symbol im Treffer, auf allen Walzen.`; if (it.t === 'line') return 'Wird ab sofort auf dem 3×3-Ergebnis ausgewertet.'; if (it.t === 'slot') return 'Zusätzlicher freier Platz auf dem Walzenstreifen. Im Editor belegen.'; if (it.t === 'upg') return UPG(it.id).fx; return CARD(it.id).fx; }
+function itemArt(it) { if (it.t === 'joker') return `art/Jokers/${it.id}.png`; if (it.t === 'sym' || it.t === 'lvl') return `art/Symbols/${it.id}.png`; if (it.t === 'line') return 'art/Icons/line.png'; if (it.t === 'slot') return 'art/Icons/slot.png'; if (it.t === 'upg') return 'art/Icons/upg.png'; return `art/Icons/${it.id}.png`; }
+function comboPartner(d) { if (!d || !d.combo) return ''; const p = J(d.combo); return M().disc && M().disc.joker && M().disc.joker.includes(d.combo) ? p.name : '?'; }
+function openShop() {
+  openPanel('shop', p => {
+    const r = R();
+    p.appendChild(band('Zwischen den Blinds', `SHOP · $${r.money}`, 'Schließen'));
+    if (r.cash && r.cash.name && r.phase === 'shop') { const c = r.cash; p.appendChild(h('div', 'cash', `<span>${esc(c.name)} geschafft +$${c.reward}</span><span>Übrige Drehs +$${c.left}</span><span>Zinsen +$${c.interest}</span>`)); }
+    // gleiche Auswahl wie am PC: alle Joker, 2 Symbole, 1 Ausbau, 1 Verbrauchskarte
+    const show = []; r.shop.forEach((it, i) => { if (it.t === 'joker') show.push(i); });
+    let n = 0; r.shop.forEach((it, i) => { if (it.t === 'sym' && n < 2) { show.push(i); n++; } });
+    let best = -1; for (const pr of ['line', 'upg', 'slot', 'lvl']) { if (best >= 0) break; r.shop.forEach((it, i) => { if (best < 0 && it.t === pr && !st.shopBlocked[i]) best = i; }); }
+    for (const pr of ['line', 'upg', 'slot', 'lvl']) { if (best >= 0) break; r.shop.forEach((it, i) => { if (best < 0 && it.t === pr) best = i; }); }
+    if (best >= 0) show.push(best);
+    const ci = r.shop.findIndex(it => it.t === 'cons'); if (ci >= 0) show.push(ci);
+    const owned = new Set([...r.jokers, ...r.bench].map(j => j.id)), inShop = new Set(r.shop.filter(it => it.t === 'joker' && !it.sold).map(it => it.id));
+    const grid = h('div', 'shop-grid');
+    for (const i of show) {
+      const it = r.shop[i], blk = st.shopBlocked[i] || '', can = !it.sold && !blk && r.money >= it.price;
+      const d = it.t === 'joker' ? J(it.id) : null, combo = d && !it.sold && d.combo ? (owned.has(d.combo) ? 2 : inShop.has(d.combo) ? 1 : 0) : 0, cj = combo ? J(d.combo) : null;
+      const cp = d && !combo ? comboPartner(d) : '';
+      const e = h('div', 'item' + (combo ? ' combo' : '') + (it.sold ? ' sold' : ''));
+      e.innerHTML = `${cp ? `<span class="ctag caption gold">KOMBO: ${esc(upper(cp))}</span>` : ''}<img class="ia" src="${itemArt(it)}" onerror="this.src='art/Icons/upg.png'">
+        ${combo ? `<span class="caption ${combo === 2 ? 'red' : ''} combo-banner">★ ${combo === 2 ? 'KOMBO MIT DEINEM JOKER!' : 'KOMBO-PAAR IM SHOP!'}</span><div class="red" style="font-size:11px;font-weight:800">${combo === 2 ? 'Mit deinem ' : 'Mit '}${esc(cj.name)}: ${esc(d.comboFx)}</div>` : `<span class="kind" style="color:${itemColor(it)}">${esc(itemKind(it))}</span>`}
+        <div class="nm">${esc(itemName(r, it))}</div><div class="fx">${esc(itemFx(it))}</div>`;
+      e.appendChild(button(it.sold ? 'Gekauft' : blk ? blk : r.money < it.price ? `$${it.price} · zu teuer` : `Kaufen · $${it.price}`, can ? 'primary' : '', () => {
+        const feld = it.t === 'cons' && it.id.startsWith('feld');
+        cmd({ op: 'buy', i }); if (st.res.ok) { Snd.sfx(1); if (feld) toast(`Feld ausgebaut: ${R().field}×${R().field}`); autosave(); openShop(); renderGame(); }
+      }, !can));
+      grid.appendChild(e);
+    }
+    p.appendChild(grid);
+    const nb = r.bi === 2 ? r.ante + 1 : r.ante, nbi = (r.bi + 1) % 3, next = nbi === 2 ? (BOSS(r.nextBoss) || {}).name : D.blinds[nbi];
+    const tgt = JSON.parse(Core.target(nb, nbi, r.mode)).t;
+    const row = h('div', 'rowbtns');
+    row.appendChild(button(`Neu würfeln · $${r.reroll}`, '', () => { cmd({ op: 'reroll' }); if (st.res.ok) { autosave(); openShop(); } }, r.money < r.reroll));
+    row.appendChild(button('Editor', '', openEditor)); row.appendChild(button('Karten', '', () => openCards()));
+    row.appendChild(button(`WEITER: ${upper(next || '')} · ZIEL ${num(tgt)}`, 'success grow', () => { cmd({ op: 'nextBlind' }); autosave(true); closePanel(); renderGame(); afterNextBlind(); }));
+    p.appendChild(row);
+  });
+}
+
+// ---------------- Editor ----------------
+let edSel = null, edInv = '';
+function openEditor() {
+  if (!st.hasRun) return;
+  if (!st.draft) { cmd({ op: 'editBegin' }); edSel = null; edInv = ''; }
+  openPanel('editor', p => {
+    const r = R(), dr = st.draft;
+    p.appendChild(band('Walzen umbauen', 'AUTOMATEN-EDITOR', 'Schließen', () => { cmd({ op: 'editCancel' }); closePanel(); }));
+    const hint = edSel ? `PLATZ ${edSel[1] + 1} AUF WALZE ${edSel[0] + 1} GEWÄHLT · ANDEREN PLATZ ANTIPPEN = TAUSCHEN · INVENTAR-SYMBOL = EINSETZEN` : edInv ? 'SYMBOL AUS DEM INVENTAR GEWÄHLT · JETZT EINEN PLATZ ANTIPPEN' : 'ANTIPPEN · PLATZ ↔ PLATZ TAUSCHEN · INVENTAR → PLATZ EINSETZEN · GRÜN = GERADE SICHTBAR';
+    p.appendChild(h('span', 'caption' + (edSel || edInv ? ' red' : ''), hint));
+    const NR = Math.max(3, r.field), wrap = h('div', 'ed'), reelsBox = h('div', 'ed-reels'); reelsBox.style.setProperty('--n', NR); reelsBox.style.marginTop = '12px';
+    for (let c = 0; c < NR; c++) {
+      const src = c % 3, shift = 3 * Math.floor(c / 3), ghost = c >= 3, N = dr.reels[src].length, len = r.reels[src].length, rust = st.rusted[src];
+      const col = h('div', 'ink-panel ed-col ' + (c % 2 ? 'tilt-r' : 'tilt-l'), `<span class="caption ${ghost ? 'gold' : rust ? 'red' : ''}">${ghost ? `WALZE ${c + 1} (WIE ${src + 1})` : `WALZE ${c + 1}${rust ? ' · ROST' : ''}`}</span>`);
+      col.style.marginTop = '6px';
+      for (let k = 0; k < N; k++) {
+        const i = ghost ? (k + shift) % N : k, x = dr.reels[src][i], id = symId(x), sd = id ? SYM(id) : null;
+        const vis = len > 0 && (((k - r.tops[src]) % len) + len) % len < r.field;
+        const sel = edSel && edSel[0] === src && edSel[1] === i;
+        const cell = h('div', 'ecell' + (vis ? ' vis' : '') + (sel ? ' sel' : '') + (ghost ? ' ghost' : ''), `<span class="no">${i + 1}</span>${id ? `<img src="art/Symbols/${id}.png" style="border-color:${RAR[sd ? sd.rar : 0]}">` : '<span style="width:38px;text-align:center" class="faint">frei</span>'}<span><div class="en">${esc(sd ? sd.name : 'Freier Platz')}</div><div class="er" style="color:${sd ? RAR[sd.rar] : 'var(--faint)'}">${sd ? esc(rarName(sd.rar)) : ''}</div></span>`);
+        if (rust) cell.style.opacity = .45;
+        cell.title = id ? JSON.parse(Core.inst(x)).name + '\n' + (sd ? sd.fx : '') : 'Freier Platz';
+        cell.onclick = () => {
+          if (rust) return; Snd.sfx(0);
+          if (edInv) { cmd({ op: 'editPlace', c: src, i, inv: edInv }); edInv = ''; edSel = null; }
+          else if (!edSel) edSel = [src, i];
+          else if (edSel[0] === src && edSel[1] === i) edSel = null;
+          else { cmd({ op: 'editSwap', c1: edSel[0], i1: edSel[1], c2: src, i2: i }); edSel = null; }
+          openEditor();
+        };
+        col.appendChild(cell);
+      }
+      reelsBox.appendChild(col);
+    }
+    wrap.appendChild(reelsBox);
+    const side = h('div', ''); side.style.marginTop = '12px';
+    const invBox = h('div', 'ink-panel', '<span class="caption mint">INVENTAR · ANTIPPEN = AUSWÄHLEN</span>'); invBox.style.padding = '12px';
+    const inv = h('div', 'inv'); inv.style.marginTop = '8px';
+    if (!dr.inv.length) inv.innerHTML = '<span class="faint">Leer. Symbole kaufst du im Shop.</span>';
+    for (const [key, cnt] of dr.inv) { const id = symId(key), c = h('div', 'icell' + (edInv === key ? ' sel' : ''), `<img src="art/Symbols/${id}.png">×${cnt}`); c.title = JSON.parse(Core.inst(key)).name; c.onclick = () => { Snd.sfx(0); if (edSel) { cmd({ op: 'editPlace', c: edSel[0], i: edSel[1], inv: key }); edSel = null; } else edInv = edInv === key ? '' : key; openEditor(); }; inv.appendChild(c); }
+    invBox.appendChild(inv); side.appendChild(invBox);
+    if (edSel && dr.reels[edSel[0]][edSel[1]]) side.appendChild(button('Platz leeren (ins Inventar)', '', () => { cmd({ op: 'editClear', c: edSel[0], i: edSel[1] }); edSel = null; openEditor(); }));
+    if (edInv && !edSel) { const ii = JSON.parse(Core.inst(edInv)); side.appendChild(button(`${ii.name} verkaufen · +$${Math.max(1, Math.floor(ii.value / 2))}`, 'danger', () => { cmd({ op: 'editSell', inv: edInv }); edInv = ''; Snd.sfx(1); openEditor(); })); }
+    const A = dr.base, B = dr.now; const kpi = (l, a, b, pct, money) => { const f = v => pct ? dec(v * 100) + ' %' : money ? '$' + dec(v) : num(v); const col = b > a + 1e-9 ? 'var(--mint)' : b < a - 1e-9 ? 'var(--coral)' : 'var(--ink)'; return `<div class="kpi"><div><div class="eyebrow">${l}</div><small class="muted">vorher ${f(a)}</small></div><div class="v" style="color:${col}">${f(b)}${b > a + 1e-9 ? ' ▲' : b < a - 1e-9 ? ' ▼' : ''}</div></div>`; };
+    const per = Object.entries(B.per).map(([l, v]) => `${esc((LINE(l) || {}).name)} ${dec(v * 100)} %`).join('   ');
+    const k = h('div', 'ink-panel', `<span class="caption red">WIRKUNG DES UMBAUS</span>${kpi('Treffer-Chance', A.hit, B.hit, true)}${kpi('Ø Punkte pro Dreh', A.ev, B.ev)}${kpi('Ø Geld pro Dreh', A.money, B.money, false, true)}<div class="muted" style="font-size:12px">Trefferchance je Linie: ${per}</div>`); k.style.padding = '12px'; k.style.marginTop = '14px';
+    side.appendChild(k);
+    const rb = h('div', 'rowbtns'); rb.style.flexDirection = 'column';
+    rb.appendChild(button('UMBAU ÜBERNEHMEN', 'success big', () => { cmd({ op: 'editCommit' }); if (st.res.ok) { toast('Automat umgebaut'); autosave(); } closePanel(); renderGame(); }));
+    rb.appendChild(button('Verwerfen', '', () => { cmd({ op: 'editCancel' }); closePanel(); }));
+    side.appendChild(rb); wrap.appendChild(side); p.appendChild(wrap);
+  }, true);
+}
+
+// ---------------- Karten / Joker ----------------
+function openJoker(bench, i) { openCards(null, { bench, i }); }
+let cardTarget = null;
+function openCards(consIdx, sel) {
+  openPanel('cards', p => {
+    const r = R();
+    p.appendChild(band('Deine Sammlung im Run', 'KARTEN'));
+    if (sel) {
+      const list = sel.bench ? r.bench : r.jokers, j = list[sel.i]; if (!j) return openCards();
+      const d = J(j.id), show = (sel.bench ? st.benchShow : st.jokerShow)[sel.i] || '';
+      const box = h('div', 'entry'); box.innerHTML = `<img src="art/Jokers/${j.id}.png" style="width:110px;height:110px"><div><div class="t" style="font-size:22px;color:${RAR[d.rar]}">${esc(d.name)}</div><div class="eyebrow">${esc(rarName(d.rar))}${show ? ' · ' + esc(show) : ''}</div><p>${esc(d.fx)}</p>${d.combo ? `<p class="red"><b>Kombo mit ${esc(comboPartner(d))}:</b> ${esc(comboPartner(d) === '?' ? '???' : d.comboFx)}</p>` : ''}<p class="muted">${sel.bench ? 'Liegt in der Reserve und wirkt erst, wenn du ihn ausrüstest.' : `Platz ${sel.i + 1} von ${st.jokerSlots}. Joker wirken von oben nach unten.`}</p></div>`;
+      p.appendChild(box);
+      const rb = h('div', 'rowbtns'), can = st.canEquip;
+      if (sel.bench) rb.appendChild(button('Ausrüsten', 'success', () => { cmd({ op: 'equip', i: sel.i }); autosave(); openCards(); renderGame(); }, !can || r.jokers.length >= st.jokerSlots));
+      else {
+        rb.appendChild(button('Nach oben', '', () => { cmd({ op: 'moveJoker', from: sel.i, to: sel.i - 1 }); autosave(); openCards(null, { bench: false, i: sel.i - 1 }); renderGame(); }, sel.i === 0 || !can));
+        rb.appendChild(button('Nach unten', '', () => { cmd({ op: 'moveJoker', from: sel.i, to: sel.i + 1 }); autosave(); openCards(null, { bench: false, i: sel.i + 1 }); renderGame(); }, sel.i >= r.jokers.length - 1 || !can));
+        rb.appendChild(button('In die Reserve', '', () => { cmd({ op: 'toBench', i: sel.i }); autosave(); openCards(); renderGame(); }, !can || r.bench.length >= D.constants.benchSlots));
+      }
+      rb.appendChild(button(`Verkaufen · +$${Math.max(1, Math.floor(d.price / 2))}`, 'danger', () => confirmBox('Joker verkaufen?', `${d.name} wird verkauft.`, () => { cmd({ op: 'sellJoker', bench: sel.bench, i: sel.i }); Snd.sfx(1); autosave(); renderGame(); openCards(); }), !can));
+      rb.appendChild(button('Zurück', 'grow', () => openCards()));
+      p.appendChild(rb);
+      if (!can) p.appendChild(h('p', 'muted', 'Ausrüsten und Tauschen ist im Shop oder vor dem ersten Dreh eines Blinds möglich.'));
+      return;
+    }
+    // Übersicht
+    p.appendChild(h('div', 'eyebrow mint', `Ausgerüstete Joker · wirken dauerhaft · ${r.jokers.length}/${st.jokerSlots}`));
+    const g = h('div', 'grid3'); g.style.margin = '8px 0 14px';
+    r.jokers.forEach((j, i) => { const d = J(j.id), e = h('div', 'entry', `<img src="art/Jokers/${j.id}.png"><div><div class="t" style="color:${RAR[d.rar]}">${i + 1}. ${esc(d.name)}</div><div class="s">${esc(d.fx)}</div></div>`); e.style.cursor = 'pointer'; e.onclick = () => openCards(null, { bench: false, i }); g.appendChild(e); });
+    if (!r.jokers.length) g.appendChild(h('div', 'faint', 'Noch keine Joker. Im Shop gibt es welche.'));
+    p.appendChild(g);
+    p.appendChild(h('div', 'eyebrow', `Reserve · ohne Wirkung · ${r.bench.length}/${D.constants.benchSlots}`));
+    const gb = h('div', 'grid3'); gb.style.margin = '8px 0 14px';
+    r.bench.forEach((j, i) => { const d = J(j.id), e = h('div', 'entry', `<img src="art/Jokers/${j.id}.png"><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.fx)}</div></div>`); e.style.cursor = 'pointer'; e.onclick = () => openCards(null, { bench: true, i }); gb.appendChild(e); });
+    if (!r.bench.length) gb.appendChild(h('div', 'faint', 'Die Reserve ist leer.'));
+    p.appendChild(gb);
+    p.appendChild(h('div', 'eyebrow cyan', `Verbrauchskarten · einmalig · ${r.cons.length}/${D.constants.cardSlots}`));
+    const gc = h('div', 'grid3'); gc.style.marginTop = '8px';
+    r.cons.forEach((id, i) => {
+      const c = CARD(id), e = h('div', 'entry', `<img src="art/Icons/${id}.png" onerror="this.src='art/Icons/upg.png'"><div><div class="t" style="color:${RAR[c.rar]}">${esc(c.name)}</div><div class="s">${esc(c.fx)}</div></div>`);
+      const sym = c.kind === 'symbol';
+      e.appendChild(button(sym ? 'Ziel wählen' : 'Einsetzen', 'primary', () => { if (sym) openTarget(i); else { cmd({ op: 'useCard', i }); toast(st.res.msg || (st.res.ok ? 'Karte eingesetzt' : 'Geht gerade nicht')); autosave(); renderGame(); openCards(); } }));
+      gc.appendChild(e);
+    });
+    if (!r.cons.length) gc.appendChild(h('div', 'faint', 'Keine Verbrauchskarten. Im Shop gibt es welche.'));
+    p.appendChild(gc);
+    if (consIdx != null && r.cons[consIdx] && CARD(r.cons[consIdx]).kind === 'symbol') openTarget(consIdx);
+  });
+}
+function openTarget(ci) {
+  openPanel('target', p => {
+    const r = R(), c = CARD(r.cons[ci]);
+    p.appendChild(band('Ziel für die Karte wählen', c.name, 'Zurück', () => openCards()));
+    p.appendChild(h('p', 'muted', esc(c.fx)));
+    const apply = (fromReel, rc, slot, inv) => { cmd({ op: 'applyCard', i: ci, fromReel, c: rc, slot, inv }); if (st.res.ok) { toast(`${JSON.parse(Core.inst(st.res.before || '')).name || ''} → ${JSON.parse(Core.inst(st.res.after || '')).name || ''}`); Snd.sfx(14); autosave(); renderGame(); openCards(); } else toast('Hier nicht möglich'); };
+    for (let rc = 0; rc < 3; rc++) {
+      p.appendChild(h('div', 'eyebrow mint', `Walze ${rc + 1}${st.rusted[rc] ? ' · Rost' : ''}`));
+      const row = h('div', 'inv'); row.style.margin = '6px 0 12px';
+      r.reels[rc].forEach((x, i) => { if (!x) return; const id = symId(x); const e = h('div', 'icell', `<img src="art/Symbols/${id}.png">Platz ${i + 1}`); e.title = JSON.parse(Core.inst(x)).name; e.onclick = () => { if (!st.rusted[rc]) apply(true, rc, i, ''); }; row.appendChild(e); });
+      p.appendChild(row);
+    }
+    if (r.inv.length) {
+      p.appendChild(h('div', 'eyebrow', 'Inventar'));
+      const row = h('div', 'inv'); r.inv.forEach(([key, cnt]) => { const e = h('div', 'icell', `<img src="art/Symbols/${symId(key)}.png">×${cnt}`); e.onclick = () => apply(false, -1, -1, key); row.appendChild(e); }); p.appendChild(row);
+    }
+  });
+}
+
+// ---------------- Übersicht ----------------
+function openInfo() {
+  openPanel('info', p => {
+    const r = R(); p.appendChild(band('Dein Automat', 'ÜBERSICHT'));
+    const cnt = {}; for (const reel of r.reels) for (const x of reel) if (x) { const id = symId(x); cnt[id] = (cnt[id] || 0) + 1; }
+    const g = h('div', 'grid3');
+    for (const s of D.symbols) if (cnt[s.id]) g.appendChild(h('div', 'entry', `<img src="art/Symbols/${s.id}.png"><div><div class="t" style="color:${RAR[s.rar]}">${esc(s.name)} ×${cnt[s.id]}</div><div class="s">${s.chips + (r.lvl[s.id] || 0) * s.levelChips} Chips${r.lvl[s.id] ? ' · Level ' + r.lvl[s.id] : ''} · ${esc(s.fx)}</div></div>`));
+    p.appendChild(h('div', 'eyebrow', 'Symbole auf den Walzen')); p.appendChild(g);
+    const ups = Object.entries(r.upg || {}).filter(([, v]) => v > 0).map(([k, v]) => `${esc((UPG(k) || {}).name)} ${v}/${(UPG(k) || {}).max}`).join(' · ');
+    p.appendChild(h('p', '', `<b>Linien:</b> ${r.lines.map(l => esc(LINE(l).name)).join(', ')}<br><b>Upgrades:</b> ${ups || 'keine'}<br><b>Feld:</b> ${r.field}×${r.field}`));
+  });
+}
+
+// ---------------- Einstellungen ----------------
+function openSettings() {
+  openPanel('settings', p => {
+    const s = M().settings; p.appendChild(band('Ton, Tempo, Account', 'EINSTELLUNGEN'));
+    const row = (l, sub, ctrl) => { const r = h('div', 'setrow', `<div class="l"><b>${l}</b><small>${sub}</small></div>`); r.appendChild(ctrl); p.appendChild(r); };
+    const slider = (key) => { const i = h('input'); i.type = 'range'; i.min = 0; i.max = 1; i.step = .05; i.value = s[key]; i.oninput = () => { cmd({ op: 'settings', set: { [key]: +i.value } }); Snd.volume(); }; i.onchange = () => { autosave(); Snd.sfx(0); }; return i; };
+    const cycle = (key, vals, names) => { const k = Math.max(0, vals.indexOf(s[key])); return button(names[k], '', () => { cmd({ op: 'settings', set: { [key]: vals[(k + 1) % vals.length] } }); autosave(); openSettings(); }); };
+    row('Musik an/aus', 'Schaltet die Hintergrundmusik ganz ab oder wieder ein.', button(s.music > .001 ? 'AN' : 'AUS', s.music > .001 ? 'success' : '', () => { toggleMusic(); openSettings(); }));
+    row('Musik-Lautstärke', 'Die Musikschleife im Hintergrund leiser oder lauter.', slider('music'));
+    row('Soundeffekte', 'Walzen, Gewinne, Knöpfe.', slider('sfx'));
+    row('Walzentempo', 'Wie lange ein Dreh dauert.', cycle('speed', ['langsam', 'normal', 'schnell', 'turbo'], ['Langsam', 'Normal', 'Schnell', 'Turbo']));
+    row('Punkte-Auswertung', 'Treffer, Joker und Multiplikatoren nacheinander zeigen. Tippen überspringt.', cycle('tally', ['normal', 'schnell', 'aus'], ['Normal', 'Schnell', 'Aus']));
+    row('Reduzierte Bewegung', 'Walzen stoppen fast sofort.', button(s.reduce ? 'AN' : 'AUS', s.reduce ? 'success' : '', () => { cmd({ op: 'settings', set: { reduce: !s.reduce } }); autosave(); openSettings(); }));
+    row('Account', Api.guest ? 'Gast: Spielstand nur auf diesem Gerät.' : `Angemeldet als ${esc(Api.user)}. Spielstand wird online gespeichert.`, button(Api.guest ? 'Anmelden' : 'Abmelden', Api.guest ? 'primary' : 'danger', () => { closePanel(); if (Api.guest) { Api.logout(); loginScreen(); } else logout(); }));
+    if (st.hasRun && screen === 'game') row('Run beenden', 'Der aktuelle Run endet, die Zusammenfassung erscheint.', button('Run beenden', 'danger', () => confirmBox('Run beenden?', 'Der aktuelle Run endet.', () => { cmd({ op: 'endRun' }); autosave(true); summaryScreen(); })));
+  });
+}
+
+// ---------------- Zusammenfassung ----------------
+function summaryScreen() {
+  closePanel(); show('summary'); const s = st.summary; const box = $('summary');
+  if (!s) return menu();
+  const mode = MODE(s.mode) || {}, title = s.won ? 'GEWONNEN!' : mode.kind === 'endless' ? `ENDLOS: ABSCHNITT ${s.ante}` : 'RUN VORBEI';
+  box.innerHTML = '';
+  box.appendChild(band(s.won ? 'Automat gemeistert' : 'Zusammenfassung', title, null));
+  box.appendChild(h('p', 'muted', s.byChoice ? 'Run beendet.' : `${num(s.score)} von ${num(s.target)} Punkten im ${esc(s.blindName)}, Abschnitt ${s.ante}.`));
+  box.appendChild(h('div', 'tiles', `<div class="tile"><div class="eyebrow">Abschnitt</div><div class="v red">${s.ante}</div></div><div class="tile"><div class="eyebrow">Punkte</div><div class="v">${num(s.total)}</div></div><div class="tile"><div class="eyebrow">Bester Dreh</div><div class="v mint">${num(s.bestSpin)}</div></div><div class="tile"><div class="eyebrow">Geld</div><div class="v red">$${num(s.money)}</div></div>`));
+  if (s.jokers.length) box.appendChild(h('div', '', `<div class="eyebrow">Deine Joker</div>${s.jokers.map(id => `<img src="art/Jokers/${id}.png" title="${esc((J(id) || {}).name)}" style="width:52px;margin:4px">`).join('')}`));
+  if (s.syms.length) box.appendChild(h('div', '', `<div class="eyebrow">Deine Symbole</div>${s.syms.map(id => `<img src="art/Symbols/${id}.png" style="width:40px;margin:3px">`).join('')}`));
+  if (s.unl.length) box.appendChild(h('p', 'mint', '<b>Neu: ' + s.unl.map(u => esc((IDX.achievements[u] || {}).name || u)).join(', ') + '</b>'));
+  const rb = h('div', 'rowbtns');
+  rb.appendChild(button('Hauptmenü', '', () => { cmd({ op: 'clearSummary' }); menu(); }));
+  rb.appendChild(button('NOCHMAL', 'primary grow', () => { cmd({ op: 'clearSummary' }); startMode(s.mode, true); }));
+  box.appendChild(rb);
+  Snd.track(s.won ? 'victory' : 'menu');
+}
+
+// ---------------- Fortschritt ----------------
+let progTab = 'story', colCat = 'joker';
+function progress(tab) {
+  progTab = tab || progTab; show('progress'); const m = M(), unl = m.unlocked || [];
+  const tabs = $('prog-tabs'); tabs.innerHTML = '';
+  for (const [id, n] of [['story', 'Story & Endlos'], ['col', 'Sammlung'], ['stats', 'Statistiken'], ['unl', 'Freischaltungen']]) { const b = button(n, 'tab' + (progTab === id ? ' on' : ''), () => progress(id)); tabs.appendChild(b); }
+  const c = $('prog-content'); c.innerHTML = '';
+  const disc = (t, id) => !!(m.disc && m.disc[t] && m.disc[t].includes(id));
+  if (progTab === 'story') {
+    const done = (m.stats && m.stats.story_chapters) || 0, g = h('div', 'grid3');
+    STORY.chapters.forEach(ch => {
+      const open = done >= ch.n - 1, ok = done >= ch.n, vil = STORY.characters[ch.villain];
+      const e = h('div', 'entry' + (open ? '' : ' locked'), `<img src="${open ? 'art/Story/' + vil.art + '.png' : 'art/Icons/lock.png'}"><div><div class="t" style="color:${ok ? 'var(--mint)' : 'inherit'}">Kapitel ${ch.n} · ${open ? esc(ch.title) : '???'}</div><div class="s">${ok ? 'Boss besiegt: ' + esc(vil.name) : open ? 'Als Nächstes im Story-Modus' : 'Noch gesperrt'}</div></div>`);
+      const btns = h('div', 'rowbtns'); btns.style.marginTop = '4px';
+      for (const [lbl, id] of [['Anfang', 'intro'], ['Boss', 'boss'], ['Ende', 'outro']]) { const sid = `ch${ch.n}_${id}`; btns.appendChild(button(disc('scene', sid) ? lbl : '?', '', () => playScenes([sid], () => progress('story'), false), !disc('scene', sid))); }
+      e.querySelector('div').appendChild(btns); g.appendChild(e);
+    });
+    c.appendChild(g);
+    c.appendChild(h('div', 'tiles', `<div class="tile"><div class="eyebrow">Höchster Abschnitt</div><div class="v red">${num((m.stats || {}).endless_bestAnte)}</div></div><div class="tile"><div class="eyebrow">Meiste Punkte</div><div class="v">${num((m.stats || {}).endless_bestScore)}</div></div><div class="tile"><div class="eyebrow">Größter Dreh</div><div class="v mint">${num((m.stats || {}).endless_bestSpin)}</div></div><div class="tile"><div class="eyebrow">Endlos-Runs</div><div class="v">${num((m.stats || {}).endless_runs)}</div></div>`));
+  } else if (progTab === 'col') {
+    const cats = h('div', 'tabs'); for (const [id, n] of [['joker', 'Joker'], ['kombo', 'Kombos'], ['sym', 'Symbole'], ['cons', 'Verbrauchskarten'], ['upg', 'Upgrades'], ['boss', 'Bosse']]) cats.appendChild(button(n, 'tab' + (colCat === id ? ' on' : ''), () => { colCat = id; progress('col'); }));
+    c.appendChild(cats);
+    const items = []; let known = 0;
+    const entry = (art, ok, t, s, col) => `<div class="entry${ok ? '' : ' locked'}">${art ? `<img src="${art}">` : '<img src="art/Icons/lock.png">'}<div><div class="t" style="color:${col || 'inherit'}">${esc(t)}</div><div class="s">${esc(s)}</div></div></div>`;
+    const lockText = l => { const a = IDX.achievements[l]; return a ? `Freischaltung „${a.name}“: ${a.desc}` : 'Gesperrt'; };
+    if (colCat === 'joker') for (let rr = 3; rr >= 0; rr--) for (const j of D.jokers) if (j.rar === rr) { const o = isOpen(j.lock, unl), d = disc('joker', j.id); if (d) known++; items.push(!o ? entry(null, false, 'Gesperrt · ' + rarName(j.rar), lockText(j.lock)) : !d ? entry(null, false, 'Unentdeckt · ' + rarName(j.rar), 'Verfügbar, taucht im Shop auf.') : entry(`art/Jokers/${j.id}.png`, true, j.name, j.fx, RAR[j.rar])); }
+    if (colCat === 'kombo') for (const j of D.jokers) { if (!j.combo || j.combo < j.id) continue; const pj = J(j.combo); if (!pj) continue; const a = disc('joker', j.id), b = disc('joker', pj.id); if (a && b) known++; const half = (d, ok) => ok ? `<div><img src="art/Jokers/${d.id}.png"><div style="font-size:11px;font-weight:800;color:${RAR[d.rar]}">${esc(d.name)}</div></div>` : '<div><div class="q">?</div><div class="faint" style="font-size:11px">???</div></div>'; items.push(`<div class="combo-card${a && b ? ' done' : ''}"><div class="pair">${half(j, a)}<b style="font-family:Bangers;font-size:26px;color:${a && b ? 'var(--red)' : 'var(--faint)'}">+</b>${half(pj, b)}</div><div style="font-size:11px;margin-top:6px" class="${a && b ? 'red' : 'muted'}">${a && b ? esc(j.comboFx) : a || b ? 'Ein Partner fehlt noch. Er taucht im Shop häufiger auf, wenn du den anderen hast.' : 'Unentdeckte Kombo'}</div></div>`); }
+    if (colCat === 'sym') for (const s of D.symbols) { const o = isOpen(s.lock, unl), d = disc('sym', s.id); if (d) known++; items.push(!o ? entry(null, false, 'Gesperrtes Symbol', lockText(s.lock)) : !d ? entry(null, false, 'Unentdecktes Symbol', 'Verfügbar, erscheint im Shop.') : entry(`art/Symbols/${s.id}.png`, true, `${s.name} · ${s.chips} Chips`, s.fx, RAR[s.rar])); }
+    if (colCat === 'cons') for (const cd of D.cards) { const d = disc('cons', cd.id); if (d) known++; items.push(d ? entry(`art/Icons/${cd.id}.png`, true, cd.name, cd.fx, RAR[cd.rar]) : entry(null, false, 'Unentdeckte Karte', 'Erscheint im Shop.')); }
+    if (colCat === 'upg') for (const u of D.upgrades) { const o = isOpen(u.lock, unl), d = disc('upg', u.id); if (d) known++; items.push(!o ? entry(null, false, 'Gesperrtes Upgrade', lockText(u.lock)) : entry('art/Icons/upg.png', d, d ? `${u.name} · max. ${u.max}` : 'Unentdecktes Upgrade', d ? u.fx : 'Erscheint im Shop.')); }
+    if (colCat === 'boss') for (const b of D.bosses) { const d = disc('boss', b.id); if (d) known++; items.push(entry('art/Icons/jester.png', d, d ? b.name : 'Unbekannter Boss', d ? b.desc.replace('{line}', 'eine Linie').replace('{reel}', 'X').replace('{sym}', 'dein häufigstes Symbol') : 'Begegne ihm in einem Boss Blind.', d ? 'var(--coral)' : '')); }
+    c.appendChild(h('div', '', `<span class="pill red">${known} von ${items.length} entdeckt</span>`));
+    const g = h('div', 'grid3'); g.style.marginTop = '10px'; g.innerHTML = items.join(''); c.appendChild(g);
+  } else if (progTab === 'stats') {
+    const s = m.stats || {}; const rows = [['Runs', s.runs], ['Siege', s.wins], ['Niederlagen', s.losses], ['Bester Abschnitt', s.bestAnte], ['Größter Dreh', s.bestSpin], ['Drehs gesamt', s.spins], ['Bosse besiegt', s.bossWins], ['Spielzeit (Min.)', Math.round((s.time || 0) / 60)]];
+    c.appendChild(h('div', 'tiles', rows.map(([l, v]) => `<div class="tile"><div class="eyebrow">${l}</div><div class="v">${num(v || 0)}</div></div>`).join('')));
+  } else {
+    const g = h('div', 'grid3');
+    for (const a of D.achievements) { const ok = unl.includes(a.id); g.appendChild(h('div', 'entry' + (ok ? '' : ' locked'), `<img src="art/Icons/${ok ? 'upg' : 'lock'}.png"><div><div class="t" style="color:${ok ? 'var(--mint)' : 'inherit'}">${esc(a.name)}</div><div class="s">${esc(a.desc)}</div></div>`)); }
+    c.appendChild(g);
+  }
+}
+
+// ---------------- Manga-Seiten ----------------
+const LAYOUT = { '1': ['1fr', '1fr', ['1/2/2/3']], '2h': ['1fr 1fr', '1fr', ['1/1/2/2', '1/2/2/3']], '2v': ['1fr', '1fr 1fr', ['1/1/2/2', '2/1/3/2']], '3': ['1fr 1fr', '1.1fr 1fr', ['1/1/2/3', '2/1/3/2', '2/2/3/3']], '4': ['1fr 1fr', '1fr 1fr', ['1/1/2/2', '1/2/2/3', '2/1/3/2', '2/2/3/3']] };
+let scene = null;
+function sceneDef(id) { if (STORY.scenes[id]) return STORY.scenes[id]; const m = /^ch(\d+)_(\w+)$/.exec(id); if (!m) return null; const ch = STORY.chapters.find(c => c.n === +m[1]); return ch && ch.scenes[m[2]] ? ch.scenes[m[2]] : null; }
+function playScenes(ids, then, onlyUnseen = true) {
+  const m = M(), seen = id => m.disc && m.disc.scene && m.disc.scene.includes(id);
+  const play = ids.filter(id => sceneDef(id) && (!onlyUnseen || !seen(id)));
+  if (!play.length) { then && then(); return; }
+  for (const id of play) cmd({ op: 'discover', type: 'scene', id }); autosave();
+  const f0 = play[0]; Snd.track(f0.endsWith('_boss') ? 'boss' : f0.endsWith('_outro') ? 'victory' : 'story'); Snd.sfx(9);
+  scene = { pages: play.flatMap(id => sceneDef(id)), i: 0, then };
+  closePanel(); show('story'); renderPage();
+}
+function renderPage() {
+  const pg = scene.pages[scene.i], L = LAYOUT[pg.layout] || LAYOUT['3'], box = $('page');
+  box.style.gridTemplateColumns = L[0]; box.style.gridTemplateRows = L[1]; box.innerHTML = '';
+  (pg.panels || []).forEach((pn, k) => {
+    const e = h('div', 'mpanel bg-' + (pn.bg || 'tone')); e.style.gridArea = L[2][k] || 'auto'; e.style.animationDelay = (k * .18) + 's';
+    const ch = pn.art && STORY.characters[pn.art];
+    e.innerHTML = `${ch ? `<img class="ch ${pn.pos || 'center'}" src="art/Story/${ch.art}.png">` : ''}${pn.caption ? `<div class="cap">${esc(pn.caption)}</div>` : ''}${(pn.bubbles || []).map(b => `<div class="bub"><b>${esc(upper((STORY.characters[b.who] || {}).name || ''))}</b>${esc(b.text)}</div>`).join('')}${pn.sfx ? `<div class="sfx">${esc(pn.sfx)}</div>` : ''}`;
+    box.appendChild(e);
+  });
+  $('pg-num').textContent = `SEITE ${scene.i + 1} / ${scene.pages.length}`; $('pg-prev').disabled = scene.i === 0;
+}
+$('pg-next').onclick = () => { if (!scene) return; Snd.sfx(8); if (scene.i < scene.pages.length - 1) { scene.i++; renderPage(); } else endScene(); };
+$('pg-prev').onclick = () => { if (scene && scene.i > 0) { scene.i--; Snd.sfx(8); renderPage(); } };
+$('pg-skip').onclick = () => endScene();
+$('page').onclick = () => $('pg-next').click();
+function endScene() { const t = scene && scene.then; scene = null; if (t) t(); else menu(); }
+
+let lastMusic = .35;
+function toggleMusic() { const s = M().settings; if (s.music > .001) { lastMusic = s.music; cmd({ op: 'settings', set: { music: 0 } }); } else cmd({ op: 'settings', set: { music: lastMusic > .001 ? lastMusic : .35 } }); Snd.volume(); autosave(); toast(M().settings.music > .001 ? 'Musik an' : 'Musik aus'); }
+['mute-game', 'mute-menu'].forEach(id => { const b = $(id); if (b) b.onclick = () => { toggleMusic(); b.classList.toggle('mute-off', M().settings.music <= .001); }; });

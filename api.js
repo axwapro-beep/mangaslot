@@ -1,0 +1,78 @@
+// MangaSlot Web – Accounts und Online-Spielstand über Supabase (kostenlos).
+// Anmeldung nur mit Benutzername + Passwort: intern wird daraus eine Kennung <name>@spieler.mangaslot.app gebildet
+// (es wird nie eine E-Mail verschickt). Passwörter speichert Supabase gehasht (bcrypt).
+// Spielstände: Tabelle "saves", eine Zeile je Account, Zugriff per Row-Level-Security nur auf die eigene Zeile.
+// Gast-Modus: Spielstand nur im Browser (localStorage).
+const Api = (() => {
+  const CFG = window.MANGASLOT_CONFIG || {};
+  const URL0 = (CFG.supabaseUrl || '').replace(/\/$/, ''), KEY = CFG.supabaseKey || '';
+  const K = { s: 'mangaslot.session', g: 'mangaslot.guest', gb: 'mangaslot.guest.bundle' };
+  let sess = null; try { sess = JSON.parse(localStorage.getItem(K.s) || 'null'); } catch (e) {}
+  let guest = !sess && localStorage.getItem(K.g) === '1';
+  let saving = null, pending = null, lastSaved = '';
+  const idOf = name => name.trim().toLowerCase() + '@spieler.mangaslot.app';
+  const NAME_RE = /^[A-Za-z0-9_\-äöüÄÖÜß]{3,20}$/;
+
+  function err(msg, status) { const e = new Error(msg); e.status = status; return e; }
+  function german(j, status) {
+    const m = (j && (j.msg || j.error_description || j.message || j.error)) || '';
+    if (/already registered|already exists/i.test(m)) return 'Dieser Benutzername ist schon vergeben.';
+    if (/invalid login|invalid_grant|invalid credentials/i.test(m)) return 'Benutzername oder Passwort ist falsch.';
+    if (/password/i.test(m) && /6|short|least/i.test(m)) return 'Passwort: mindestens 6 Zeichen.';
+    if (/rate|too many/i.test(m) || status === 429) return 'Zu viele Versuche. Bitte kurz warten.';
+    return m || ('Fehler ' + status);
+  }
+  async function http(method, path, body, auth, extra) {
+    const r = await fetch(URL0 + path, { method, headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (auth || KEY), ...(extra || {}) }, body: body ? JSON.stringify(body) : undefined });
+    let j = null; const t = await r.text(); try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!r.ok) throw err(german(j, r.status), r.status);
+    return j;
+  }
+  function store(s) {
+    sess = s ? { access: s.access_token, refresh: s.refresh_token, exp: Date.now() + (s.expires_in || 3600) * 1000 - 60000, uid: s.user.id, name: (s.user.user_metadata && s.user.user_metadata.username) || s.user.email.split('@')[0] } : null;
+    if (sess) { localStorage.setItem(K.s, JSON.stringify(sess)); localStorage.removeItem(K.g); guest = false; } else localStorage.removeItem(K.s);
+  }
+  async function token() {
+    if (!sess) throw err('Bitte neu anmelden.', 401);
+    if (Date.now() > sess.exp) { try { store(await http('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: sess.refresh })); } catch (e) { store(null); throw err('Bitte neu anmelden.', 401); } }
+    return sess.access;
+  }
+  return {
+    get user() { return sess ? sess.name : ''; }, get loggedIn() { return !!sess; }, get guest() { return guest; },
+    async register(u, p) {
+      u = String(u || '').trim(); if (!NAME_RE.test(u)) throw err('Benutzername: 3 bis 20 Zeichen, nur Buchstaben, Zahlen, _ und -.');
+      if (String(p || '').length < 6) throw err('Passwort: mindestens 6 Zeichen.');
+      const j = await http('POST', '/auth/v1/signup', { email: idOf(u), password: p, data: { username: u } });
+      if (!j || !j.access_token) { if (j && j.identities && j.identities.length === 0) throw err('Dieser Benutzername ist schon vergeben.'); return this.login(u, p); }
+      store(j); return { username: sess.name };
+    },
+    async login(u, p) { store(await http('POST', '/auth/v1/token?grant_type=password', { email: idOf(String(u || '')), password: p })); return { username: sess.name }; },
+    async logout() { try { if (sess) await http('POST', '/auth/v1/logout', null, await token()); } catch (e) {} store(null); guest = false; localStorage.removeItem(K.g); },
+    playAsGuest() { guest = true; localStorage.setItem(K.g, '1'); },
+    async check() { if (!sess) return false; try { await http('GET', '/auth/v1/user', null, await token()); return true; } catch (e) { if (e.status === 401 || e.status === 403) store(null); return !!sess; } },
+    async load() {
+      if (guest) { const s = localStorage.getItem(K.gb); return s ? JSON.parse(s) : null; }
+      const rows = await http('GET', `/rest/v1/saves?select=data&user_id=eq.${sess.uid}`, null, await token());
+      const b = rows && rows[0] ? rows[0].data : null;
+      if (b) { const o = { ...b }; delete o.ts; lastSaved = JSON.stringify(o); } else lastSaved = '';
+      return b;
+    },
+    // speichert nur bei Änderungen; schnelle Folgeaufrufe werden zusammengefasst
+    save(bundle) {
+      const cmp = JSON.stringify(bundle); if (!guest && cmp === lastSaved) return Promise.resolve();
+      bundle.ts = Date.now(); const text = JSON.stringify(bundle);
+      if (guest) { localStorage.setItem(K.gb, text); return Promise.resolve(); }
+      if (!sess) return Promise.resolve();
+      pending = text; if (saving) return saving;
+      saving = (async () => {
+        while (pending) {
+          const t = pending; pending = null;
+          try { await http('POST', '/rest/v1/saves?on_conflict=user_id', { user_id: sess.uid, data: JSON.parse(t), updated: new Date().toISOString() }, await token(), { Prefer: 'resolution=merge-duplicates,return=minimal' }); const o = JSON.parse(t); delete o.ts; lastSaved = JSON.stringify(o); }
+          catch (e) { console.warn('Speichern fehlgeschlagen', e.message); if (!sess) break; pending = pending || t; await new Promise(r => setTimeout(r, 5000)); }
+        }
+        saving = null;
+      })();
+      return saving;
+    },
+  };
+})();

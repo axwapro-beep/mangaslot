@@ -1,0 +1,453 @@
+// MangaSlot Web – Oberfläche. Die Spiellogik kommt unverändert aus dem C++-Spielkern (core/core.wasm, ms_* Befehle).
+'use strict';
+const $ = id => document.getElementById(id);
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RAR = ['var(--r0)', 'var(--r1)', 'var(--r2)', 'var(--r3)'];
+function num(v) {
+  v = Math.round(v || 0); const a = Math.abs(v);
+  if (a >= 1e15) return (v / 1e15).toFixed(2).replace('.', ',') + ' Brd.';
+  if (a >= 1e12) return (v / 1e12).toFixed(2).replace('.', ',') + ' Bio.';
+  if (a >= 1e9) return (v / 1e9).toFixed(2).replace('.', ',') + ' Mrd.';
+  return v.toLocaleString('de-DE');
+}
+function dec(v) { return (Math.round((v || 0) * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }); }
+const upper = s => String(s).toLocaleUpperCase('de-DE');
+
+// ---------------- Daten ----------------
+let D = null, STORY = null; const IDX = {};
+function idx(list) { const m = {}; for (const x of list || []) m[x.id] = x; return m; }
+const J = id => IDX.jokers[id], SYM = id => IDX.symbols[id], CARD = id => IDX.cards[id], LINE = id => IDX.lines[id], UPG = id => IDX.upgrades[id], BOSS = id => IDX.bosses[id], MODE = id => IDX.modes[id];
+const rarName = r => (D.rarities[Math.max(0, Math.min(3, r))] || {}).n || '';
+const isOpen = (lock, unl) => !lock || unl.includes(lock);
+
+// ---------------- Spielkern ----------------
+let Core = null, st = {};
+function cmd(o) { st = JSON.parse(Core.cmd(JSON.stringify(o), Date.now())); for (const t of st.toasts || []) toast(t); return st; }
+function state() { st = JSON.parse(Core.state()); return st; }
+const R = () => st.run, M = () => st.meta;
+let saveTimer = 0;
+function autosave(now) { clearTimeout(saveTimer); const go = () => Api.save(JSON.parse(Core.bundle())); if (now) go(); else saveTimer = setTimeout(go, 1200); }
+setInterval(() => { if (Core && st.hasRun && document.visibilityState === 'visible') { Core.cmd(JSON.stringify({ op: 'tick', dt: 30 }), Date.now()); autosave(); } }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Core) autosave(true); });
+
+// ---------------- Ton ----------------
+const Snd = (() => {
+  let ctx = null; const buf = {}; let music = null, musicId = '';
+  const FILE = { 0: ['click_1', 'click_2'], 1: ['coin_1', 'coin_2', 'coin_3'], 2: ['win_1', 'win_2'], 4: ['big'], 5: ['unlock'], 8: ['page_1', 'page_2', 'page_3'], 11: ['bosswin'], 12: ['joker_1', 'joker_2', 'joker_3'], 15: ['rare'] };
+  const PROC = { '-2': 'p_tick', '-1': 'p_stop', 0: 'p_click', 1: 'p_coin', 2: 'p_win', 3: 'p_lose', 4: 'p_big', 5: 'p_unlock', 6: 'p_lever', 7: 'p_miss', 8: 'p_page', 9: 'p_whoosh', 10: 'p_bosshit', 11: 'p_bosswin', 12: 'p_joker', 13: 'p_fire', 14: 'p_magic', 15: 'p_rare' };
+  async function load(name) { if (buf[name] !== undefined) return buf[name]; buf[name] = null; try { const r = await fetch('audio/sfx/' + name + '.wav'); buf[name] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { buf[name] = null; } return buf[name]; }
+  function unlock() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); if (music && music.paused && musicId) music.play().catch(() => {}); }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
+  return {
+    async sfx(kind, level = 0) {
+      if (!ctx || !st.meta) return; const vol = st.meta.settings.sfx; if (vol <= 0) return;
+      const list = FILE[kind]; const name = list ? list[Math.floor(Math.random() * list.length)] : PROC[kind]; if (!name) return;
+      const b = await load(name) || (list ? await load(PROC[kind]) : null); if (!b) return;
+      const s = ctx.createBufferSource(); s.buffer = b; if (kind === 2) s.playbackRate.value = 1 + 0.04 * Math.min(8, level);
+      const g = ctx.createGain(); g.gain.value = vol; s.connect(g).connect(ctx.destination); s.start();
+    },
+    track(id) {
+      if (id === musicId) { if (music) music.volume = (st.meta ? st.meta.settings.music : .35); return; }
+      musicId = id; if (music) { const m = music; let v = m.volume; const t = setInterval(() => { v -= .05; if (v <= 0) { m.pause(); clearInterval(t); } else m.volume = v; }, 60); }
+      if (!id) { music = null; return; }
+      music = new Audio('audio/music/' + id + '.mp3'); music.loop = true; music.volume = st.meta ? st.meta.settings.music : .35; music.play().catch(() => {});
+    },
+    volume() { if (music) { music.volume = st.meta.settings.music; if (st.meta.settings.music > 0 && music.paused) music.play().catch(() => {}); } },
+  };
+})();
+
+// ---------------- Bildschirme ----------------
+let screen = 'load';
+function show(name) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name)); screen = name; music(); }
+function music() {
+  if (st.meta) ['mute-game', 'mute-menu'].forEach(id => { const b = $(id); if (b) b.classList.toggle('mute-off', st.meta.settings.music <= .001); });
+  if (screen === 'story') return; // Szene setzt die Stimmung
+  Snd.track(screen === 'game' && st.hasRun ? (st.bossOn ? 'boss' : 'run') : (screen === 'login' || screen === 'load') ? '' : 'menu');
+}
+let toastT = 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.add('hidden'), 2600); }
+
+// ---------------- Start ----------------
+(async function boot() {
+  try {
+    $('load-msg').textContent = 'Lade Spielkern …';
+    const [mod, dataText, storyText] = await Promise.all([MangaCore(), fetch('data/SlotData.json').then(r => r.text()), fetch('data/Story.json').then(r => r.text())]);
+    Core = { init: mod.cwrap('ms_init', 'string', ['string']), load: mod.cwrap('ms_load', 'string', ['string']), bundle: mod.cwrap('ms_bundle', 'string', []), state: mod.cwrap('ms_state', 'string', []), cmd: mod.cwrap('ms_cmd', 'string', ['string', 'number']), inst: mod.cwrap('ms_inst', 'string', ['string']), target: mod.cwrap('ms_target', 'string', ['number', 'number', 'string']) };
+    const ok = JSON.parse(Core.init(dataText)); if (!ok.ok) throw new Error(ok.error);
+    D = JSON.parse(dataText); STORY = JSON.parse(storyText);
+    for (const k of ['jokers', 'symbols', 'cards', 'lines', 'upgrades', 'bosses', 'modes', 'achievements']) IDX[k] = idx(D[k]);
+    if (Api.loggedIn && await Api.check()) return enterAccount();
+    if (Api.guest) return enterAccount();
+    loginScreen();
+  } catch (e) { $('load-msg').textContent = 'Fehler beim Laden: ' + e.message; console.error(e); }
+})();
+
+// ---------------- Anmeldung ----------------
+let regMode = false;
+function loginScreen() {
+  show('login');
+  const setMode = r => { regMode = r; $('login-title').textContent = r ? 'ACCOUNT ERSTELLEN' : 'ANMELDEN'; $('login-switch').textContent = r ? 'Schon einen Account? Anmelden' : 'Noch kein Account? Jetzt registrieren'; $('login-pass').autocomplete = r ? 'new-password' : 'current-password'; $('login-err').textContent = ''; };
+  setMode(false);
+  $('login-switch').onclick = e => { e.preventDefault(); setMode(!regMode); };
+  $('login-guest').onclick = e => { e.preventDefault(); Api.playAsGuest(); enterAccount(); };
+  $('login-form').onsubmit = async e => {
+    e.preventDefault(); const u = $('login-user').value.trim(), p = $('login-pass').value;
+    $('login-err').textContent = ''; $('login-go').disabled = true;
+    try { if (regMode) await Api.register(u, p); else await Api.login(u, p); await enterAccount(); }
+    catch (err) { $('login-err').textContent = err.message; }
+    finally { $('login-go').disabled = false; }
+  };
+}
+async function enterAccount() {
+  show('load'); $('load-msg').textContent = 'Lade Spielstand …';
+  try { const b = await Api.load(); Core.load(b ? JSON.stringify(b) : '{}'); } catch (e) { toast('Spielstand konnte nicht geladen werden: ' + e.message); Core.load('{}'); }
+  state(); menu();
+}
+async function logout() { autosave(true); await Api.logout(); Core.load('{}'); state(); loginScreen(); }
+
+// ---------------- Hauptmenü ----------------
+function menu() {
+  closePanel(); show('menu'); state();
+  const m = M(), saves = st.saves || {};
+  $('menu-user').textContent = Api.guest ? 'Gast (nur dieses Gerät)' : (Api.user ? 'Angemeldet: ' + Api.user : '');
+  const chDone = (m.stats && m.stats.story_chapters) || 0; $('menu-ch').textContent = Math.min(8, chDone + 1);
+  const box = $('menu-buttons'); box.innerHTML = '';
+  const btn = (n, label, hot, fn) => { const b = h('div', 'mbtn' + (hot ? ' hot' : ''), `<span class="num">${n}</span><span class="lbl">${label}</span>`); b.onclick = () => { Snd.sfx(0); fn(); }; box.appendChild(b); return b; };
+  const sub = (html) => { const s = h('div', 'msub', html); box.appendChild(s); return s; };
+  btn('01', 'STORY-MODUS', true, () => startMode('story', !saves.story));
+  if (saves.story) { const s = sub(`<span class="caption">WEITERLESEN · KAPITEL ${saves.story.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neue Geschichte?', 'Der laufende Story-Run geht verloren.', () => startMode('story', true)); }
+  btn('02', 'ENDLOSMODUS', false, () => startMode('endless', !saves.endless));
+  if (saves.endless) { const s = sub(`<span class="caption cyan">WEITERSPIELEN · ABSCHNITT ${saves.endless.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neuer Endlos-Run?', 'Der laufende Endlos-Run geht verloren.', () => startMode('endless', true)); }
+  else if (m.stats && m.stats.endless_bestAnte) sub(`<span class="caption cyan">REKORD: ABSCHNITT ${m.stats.endless_bestAnte} · ${num(m.stats.endless_bestScore)} PUNKTE</span>`);
+  const nAch = (m.unlocked || []).filter(u => IDX.achievements[u]).length;
+  btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, false, () => progress('story'));
+  btn('04', 'EINSTELLUNGEN', false, () => { openSettings(); });
+  btn('05', Api.guest ? 'ANMELDEN' : 'ABMELDEN', false, () => Api.guest ? (Api.logout(), loginScreen()) : logout());
+  $('menu-foot').innerHTML = `<span class="caption red">BOSSE BESIEGT: ${(m.stats && m.stats.bossWins) || 0}</span><span class="caption">${(m.stats && m.stats.runs) || 0} RUNS</span>`;
+  menuReels();
+}
+let menuAnim = 0, menuGrid = [];
+function menuReels() {
+  const cv = $('menu-reels'); const syms = ['cherry', 'lemon', 'grape', 'star', 'seven', 'clover'];
+  const grid = menuGrid = [0, 1, 2].map(() => [0, 1, 2].map(() => syms[Math.floor(Math.random() * syms.length)]));
+  drawMachine(cv, grid, 3, null);
+  clearInterval(menuAnim); menuAnim = setInterval(() => { if (screen !== 'menu') return clearInterval(menuAnim); for (const c of grid) c.unshift(c.pop()); grid[Math.floor(Math.random() * 3)][1] = syms[Math.floor(Math.random() * syms.length)]; drawMachine(cv, grid, 3, null); }, 1600);
+}
+
+function startMode(mode, isNew) {
+  if (isNew) cmd({ op: 'newRun', mode, seed: (Date.now() ^ (Math.random() * 1e9)) | 0 });
+  else { cmd({ op: 'continue', mode }); if (!st.res.ok) return toast('Kein Spielstand gefunden.'); }
+  autosave(true);
+  if (mode === 'story' && isNew) return playScenes(['prolog', 'ch1_intro'], enterGame);
+  if (mode === 'story' && !isNew && R().phase === 'blind' && R().bi === 2 && !st.last) return playScenes([`ch${R().ante}_boss`], enterGame);
+  enterGame();
+}
+function enterGame() {
+  show('game'); if (!st.hasRun) return menu();
+  tallyClear(); renderGame();
+  if (R().phase === 'shop') openShop(); else if (st.bossOn && !st.last) bossIntro(true);
+}
+
+// ---------------- Spielbildschirm ----------------
+let spinning = false, awaitResolve = false, firedJokers = new Set(), firedT = 0, holdSel = [false, false, false];
+const blindName = r => r.bi === 2 && r.boss && r.boss.id ? (BOSS(r.boss.id) || {}).name : D.blinds[r.bi];
+function bossText(id) { const b = BOSS(id); if (!b) return ''; const r = R(); return (b.desc || '').replace('{line}', r.boss.line ? (LINE(r.boss.line) || {}).name : 'eine Linie').replace('{reel}', (r.boss.reel + 1) || 'X').replace('{sym}', r.boss.sym ? (SYM(r.boss.sym) || {}).name : 'dein häufigstes Symbol'); }
+function shownScore() { if (tally.active && tally.running) return tally.scoreFrom + tallyShownTotal(); if (spinning) return R().score - (st.last ? st.last.total : 0); return R().score; }
+function renderGame() {
+  if (!st.hasRun) return;
+  const r = R(), tgt = st.target;
+  const bossRule = st.bossOn ? bossText(r.boss.id) + (r.boss.extra ? ' + ' + bossText(r.boss.extra) : '') : (r.bi < 2 && r.nextBoss ? 'Boss dieses Abschnitts: ' + (BOSS(r.nextBoss) || {}).name : '');
+  $('hud-stats').innerHTML = `<span class="stat-label">${r.ante > D.constants.finalAnte ? 'ENDLOS · ABSCHNITT ' + r.ante : 'ABSCHNITT ' + r.ante + ' VON ' + D.constants.finalAnte}</span>
+    <div class="blind-name" style="color:${r.bi === 2 ? 'var(--coral)' : 'var(--ink)'}">${esc(blindName(r))}</div><div class="boss-rule">${esc(bossRule)}</div>
+    <div style="margin-top:10px"><span class="stat-label">PUNKTE</span></div><div><span class="score-big" id="score-big">${num(shownScore())}</span><span class="score-target">/ ${num(tgt)}</span></div>
+    <div class="bar"><i id="score-bar" style="width:${Math.min(100, shownScore() / Math.max(1, tgt) * 100)}%"></i></div>
+    <div class="statrow"><div><span class="stat-label">DREHS</span><div class="v mint">${r.spins}</div></div><div><span class="stat-label">GELD</span><div class="v red">$${r.money}</div></div>${r.freeSpins > 0 ? `<div><span class="stat-label" style="background:var(--coral)">FREISPIELE</span><div class="v" style="color:var(--coral)">${r.freeSpins}</div></div>` : ''}</div>`;
+  // Linien + letzter Dreh
+  let info = '<span class="stat-label">GEWINNLINIEN</span>';
+  for (const l of D.lines) if (r.lines.includes(l.id)) info += `<div class="line-row"><i style="background:${l.col}"></i>${esc(l.name)}${st.bossOn && r.boss.id === 'sperre' && r.boss.line === l.id ? ' <span class="pill red">gesperrt</span>' : ''}</div>`;
+  info += `<div class="faint" style="font-size:12px">${r.lines.length} von ${D.lines.length} Linien · weitere im Shop</div>`;
+  if (r.field > 3) info += `<div style="margin-top:6px"><span class="caption red">Feld ${r.field}×${r.field} · ${(r.field - 2) ** 2} Fenster</span></div>`;
+  if (!st.last || spinning) info += `<div class="eyebrow" style="margin-top:12px">So geht's</div><div class="muted">Drei gleiche Symbole auf einer aktiven Linie zählen dreifach, zwei nebeneinander einfach. Erreiche das Punktziel, bevor die Drehs ausgehen.</div>`;
+  else {
+    const L = st.last; info += `<div class="eyebrow" style="margin-top:12px">Letzter Dreh</div>`;
+    if (!L.wins.length) info += `<div class="red"><b>Kein Treffer.</b></div>`;
+    for (const w of L.wins.slice(0, r.field > 3 ? 2 : 4)) info += `<div style="margin-top:6px"><b>${esc((LINE(w.lid) || {}).name)} · ${w.kind === 'triple' ? '3×' : '2×'} ${esc((SYM(w.target) || {}).name || '')}</b><br>${num(w.chips)} Chips × ${dec(w.mult)} Mult = ${num(w.score)}${w.log.length ? `<br><span class="mint" style="font-size:12px">${esc(w.log[0])}${w.log.length > 1 ? ' (+' + (w.log.length - 1) + ' weitere)' : ''}</span>` : ''}</div>`;
+    if (L.sm > 1.0001) info += `<div class="red"><b>Dreh-Faktor ×${dec(L.sm)}</b></div>`;
+    if (L.wins.length) info += `<div class="red"><b>Gesamt +${num(L.total)}</b></div>`;
+  }
+  if (r.bi < 2 && r.nextBoss) info += `<div class="eyebrow red" style="margin-top:10px">Nächster Boss</div><div class="red"><b>${esc((BOSS(r.nextBoss) || {}).name)}</b></div>`;
+  $('hud-info').innerHTML = info;
+  renderJokers(); renderCards(); renderSpinBtn(); renderStatus(); drawReels();
+  $('tally-wrap').classList.toggle('show', tally.active);
+  $('hud-info').classList.toggle('hidden', tally.active);
+  if (!st.bossOn) $('boss-band').classList.add('hidden');
+  bulbs(); music();
+}
+function renderSpinBtn() {
+  const r = R(), b = $('spin-btn');
+  b.textContent = r.phase === 'shop' ? 'ZUM SHOP' : spinning ? 'STOPP' : r.freeSpins > 0 ? `FREISPIEL (${r.freeSpins})` : 'DREHEN';
+  b.disabled = !(spinning || awaitResolve || r.phase === 'shop' || r.spins > 0 || r.freeSpins > 0);
+  document.querySelectorAll('.actionbar .btn.ghost').forEach(x => { if (x.dataset.act === 'editor' || x.dataset.act === 'settings') x.disabled = spinning || awaitResolve; });
+}
+function jokerFireClass(id) { return (tally.active && tally.pulseId === id && performance.now() - tally.pulseT < 420) || (firedJokers.has(id) && !tally.active && performance.now() - firedT < 600); }
+function renderJokers() {
+  const r = R(), ns = st.jokerSlots, grid = $('joker-grid'); grid.innerHTML = '';
+  grid.style.setProperty('--cols', ns <= 4 ? 2 : ns <= 9 ? 3 : 4);
+  $('joker-count').textContent = `${r.jokers.length}/${ns}`;
+  for (let i = 0; i < ns; i++) {
+    const j = r.jokers[i];
+    if (!j) { grid.appendChild(h('div', 'jcard empty', '<div class="art">+</div>')); continue; }
+    const d = J(j.id) || { name: j.id, rar: 0, fx: '' }, val = (st.jokerShow || [])[i] || '';
+    const chained = st.bossOn && r.boss.id === 'fessel' && i < (r.jokers.length >= 4 ? 2 : 1);
+    const c = h('div', 'jcard', `<div class="art" style="background:${RAR[d.rar]}"><img src="art/Jokers/${j.id}.png" alt="" ${chained ? 'style="filter:grayscale(1) brightness(.6)"' : ''}>${chained ? '<span class="val" style="background:var(--coral)">GEFESSELT</span>' : val ? `<span class="val">${esc(val)}</span>` : ''}</div><div class="nm">${esc(d.name.replace('-', '-\n'))}</div>`);
+    c.dataset.id = j.id; c.title = `${d.name} · ${rarName(d.rar)}\n${d.fx}${val ? '\nAktuell: ' + val : ''}`;
+    c.onclick = () => openJoker(false, i);
+    grid.appendChild(c);
+  }
+}
+function pulseJokers() { document.querySelectorAll('#joker-grid .jcard[data-id]').forEach(c => c.classList.toggle('fire', jokerFireClass(c.dataset.id))); }
+function renderCards() {
+  const r = R(), row = $('card-row'); row.innerHTML = ''; $('card-count').textContent = `${r.cons.length}/${D.constants.cardSlots}`;
+  for (let i = 0; i < D.constants.cardSlots; i++) {
+    const id = r.cons[i];
+    if (!id) { row.appendChild(h('div', 'ccard empty', '+')); continue; }
+    const c = CARD(id) || { name: id, fx: '', rar: 0 }; const e = h('div', 'ccard', `<img src="art/Icons/${id}.png" onerror="this.src='art/Icons/upg.png'">${esc(c.name)}`); e.style.borderColor = RAR[c.rar]; e.title = c.name + '\n' + c.fx; e.onclick = () => openCards(i); row.appendChild(e);
+  }
+}
+function bulbs() { const b = $('bulbs'); if (!b.children.length) for (let i = 0; i < 17; i++) b.appendChild(h('i')); [...b.children].forEach((x, i) => { x.className = (i + Math.floor(Date.now() / 400)) % 5 === 0 ? 'red' : (i + Math.floor(Date.now() / 400)) % 3 === 0 ? 'on' : ''; }); }
+setInterval(() => { if (screen === 'game') { bulbs(); pulseJokers(); if (!spinning && !awaitResolve && Object.values(IMG).some(i => !i.complete)) needRedraw = true; else if (needRedraw) { needRedraw = false; drawReels(); } if (tally.active && !tally.running && tally.hideAt && performance.now() > tally.hideAt) { tallyClear(); renderGame(); } } }, 120);
+function renderStatus() {
+  const s = $('status'), r = R();
+  if (spinning) { s.innerHTML = '<div class="idle">VIEL GLÜCK …</div>'; return; }
+  const L = st.last;
+  if (awaitResolve && L && L.wins.length) {
+    const cur = L.wins[Math.max(0, tally.focus >= 0 ? tally.focus : 0)] || L.wins[0];
+    const shown = tally.active && tally.running ? tallyShownTotal() : L.total;
+    s.innerHTML = `<div class="calc">${esc((LINE(cur.lid) || {}).name)} · ${cur.kind === 'triple' ? '3×' : '2×'} ${esc((SYM(cur.target) || {}).name || '')} · ${num(cur.chips)} Chips × ${dec(cur.mult)} Mult = ${num(cur.score)}</div><div><span class="big">${tally.active && tally.running && shown < .5 ? '...' : '+' + num(shown)}</span> ${L.sm > 1.0001 ? `<b class="red">Dreh ×${dec(L.sm)}</b>` : ''} ${L.money > 0 ? `<b class="red">+$${L.money}</b>` : ''}</div>`;
+  } else if (awaitResolve && L) s.innerHTML = `<div class="big" style="color:var(--coral)">KEIN TREFFER${L.money > 0 ? ' · +$' + L.money : ''}</div>`;
+  else s.innerHTML = `<div class="idle">${r.phase === 'shop' ? 'BLIND GESCHAFFT – AB IN DEN SHOP' : 'BEREIT – ANTIPPEN ZUM DREHEN'}</div>`;
+}
+
+// ---------------- Walzen (Canvas) ----------------
+const IMG = {}; let needRedraw = false;
+function img(src) { if (!IMG[src]) { const i = new Image(); i.onload = () => { if (screen === 'game') drawReels(); else if (screen === 'menu') drawMachine($('menu-reels'), menuGrid, 3, null); }; i.src = src; IMG[src] = i; } return IMG[src]; }
+function symId(x) { return x ? String(x).split('|')[0].split(':')[0] : ''; }
+let reelAnim = null; // {start, cols:[{stopAt, strip}], grid}
+function drawMachine(cv, grid, n, opts) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const pad = 8, cell = Math.min((W - pad * 2) / n, (H - pad * 2) / n), x0 = (W - cell * n) / 2, y0 = (H - cell * n) / 2;
+  g.fillStyle = '#1A1A1A'; g.fillRect(x0 - 6, y0 - 6, cell * n + 12, cell * n + 12);
+  const o = opts || {}, win = o.winCells || null, now = performance.now();
+  for (let c = 0; c < n; c++) {
+    g.fillStyle = '#F2ECDF'; g.fillRect(x0 + c * cell + 3, y0, cell - 6, cell * n);
+    // Rasterton-Kopf/Fuß
+    g.fillStyle = 'rgba(20,20,20,.18)'; for (let yy = 0; yy < cell * .35; yy += 9) for (let xx = 6; xx < cell - 6; xx += 9) { const s = 1.5 + 2.5 * (1 - yy / (cell * .35)); g.beginPath(); g.arc(x0 + c * cell + xx, y0 + yy, s / 2, 0, 7); g.arc(x0 + c * cell + xx, y0 + cell * n - yy, s / 2, 0, 7); g.fill(); }
+    const anim = o.anim && o.anim.cols[c];
+    for (let r = 0; r < n; r++) {
+      let id = symId(grid[c] && grid[c][r]), off = 0;
+      if (anim && now < anim.stopAt) { const t = (now - o.anim.start) / 60; const k = Math.floor(t + r * 1.7 + c * 3) % anim.strip.length; id = symId(anim.strip[k]); off = ((t % 1) - .5) * cell * .6; }
+      const cx = x0 + c * cell + cell / 2, cy = y0 + r * cell + cell / 2 + off;
+      const isWin = win && win.has(c + ',' + r), dim = win && !isWin;
+      if (isWin) { g.fillStyle = '#FFC21A'; g.fillRect(x0 + c * cell + 6, y0 + r * cell + 6, cell - 12, cell - 12); g.strokeStyle = '#1A1A1A'; g.lineWidth = 3; g.strokeRect(x0 + c * cell + 6, y0 + r * cell + 6, cell - 12, cell - 12); }
+      if (o.held && o.held[c % 3]) { g.fillStyle = 'rgba(255,194,26,.25)'; g.fillRect(x0 + c * cell + 3, y0 + r * cell, cell - 6, cell); }
+      if (id) { const im = img('art/Symbols/' + id + '.png'); if (im.complete && im.naturalWidth) { g.globalAlpha = dim ? .35 : 1; const s = cell * (isWin ? .82 + .04 * Math.sin(now / 160) : .78); g.drawImage(im, cx - s / 2, cy - s / 2, s, s); g.globalAlpha = 1; } }
+    }
+    if (o.rusted && o.rusted[c % 3]) { g.fillStyle = 'rgba(150,80,30,.35)'; g.fillRect(x0 + c * cell + 3, y0, cell - 6, cell * n); g.fillStyle = '#7a3b10'; g.font = `bold ${cell * .2}px Bangers`; g.textAlign = 'center'; g.fillText('ROST', x0 + c * cell + cell / 2, y0 + cell * n / 2); }
+  }
+  // Gewinnlinien
+  if (o.wins) for (let i = 0; i < o.wins.length; i++) {
+    const w = o.wins[i]; if (w.cells.length < 2) continue; const cur = i === o.focus;
+    const pts = w.cells.map(([c, r]) => [x0 + c * cell + cell / 2, y0 + r * cell + cell / 2]);
+    for (const [col, lw] of [['#1A1A1A', cur ? 11 : 7], [(LINE(w.lid) || {}).col || '#FFC21A', cur ? 5 : 3]]) { g.strokeStyle = col; g.globalAlpha = cur ? 1 : .5; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  // FREE-SPINS-Stempel
+  if (o.scatter) { const fs = img('art/Symbols/freespins.png'); for (const k of o.scatter) { const c = Math.floor(k / 3), r = k % 3; if (fs.complete) g.drawImage(fs, x0 + c * cell + cell * .55, y0 + r * cell + cell * .05, cell * .42, cell * .42); } }
+  if (o.word) { g.save(); g.translate(x0 + cell * n * .75, y0 + cell * .35); g.rotate(-.12); g.font = `800 ${cell * .38}px Rounded`; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#1A1A1A'; g.strokeText(o.word, 0, 0); g.fillStyle = o.wordCol || '#FFC21A'; g.fillText(o.word, 0, 0); g.restore(); }
+  if (o.freeWon) { g.save(); g.font = `${cell * .5}px Bangers`; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#1A1A1A'; g.strokeText('FREE SPINS! +' + o.freeWon, W / 2, H / 2); g.fillStyle = '#FFC21A'; g.fillText('FREE SPINS! +' + o.freeWon, W / 2, H / 2); g.restore(); }
+  return { x0, y0, cell };
+}
+function drawReels() {
+  if (!st.hasRun || screen !== 'game') return;
+  const r = R(), L = st.last, showWins = awaitResolve && L && L.wins.length && !spinning;
+  const winCells = showWins ? new Set(L.wins.flatMap(w => w.cells.map(([c, rr]) => c + ',' + rr))) : null;
+  const word = awaitResolve && !spinning && L ? (L.wins.length ? (L.total >= st.target * .4 || L.wins.length >= 3 ? 'ドドドドッ!!' : 'ドン!') : 'シーン…') : '';
+  return drawMachine($('reels'), st.grid, r.field, { anim: reelAnim, winCells, wins: showWins ? L.wins : null, focus: tally.focus >= 0 ? tally.focus : Math.floor(performance.now() / 1250) % Math.max(1, L ? L.wins.length : 1), scatter: awaitResolve && !spinning ? r.scatter : null, freeWon: awaitResolve && !spinning && performance.now() - resolveAt < 3000 ? r.freeWon : 0, word, wordCol: L && !L.wins.length ? '#fff' : '#FFC21A', held: r.held, rusted: st.rusted });
+}
+function loop() { if (screen === 'game' && (spinning || awaitResolve)) drawReels(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.addEventListener('resize', () => { if (screen === 'game') drawReels(); if (screen === 'menu') menuReels(); });
+$('reels').addEventListener('click', e => {
+  if (spinning || awaitResolve || !st.hasRun || R().phase !== 'blind' || !R().holds) return;   // Halten nur mit Halte-Upgrade
+  const rect = e.target.getBoundingClientRect(), n = R().field, cell = Math.min(rect.width / n, rect.height / n), x0 = (rect.width - cell * n) / 2;
+  const c = Math.floor((e.clientX - rect.left - x0) / cell); if (c < 0 || c >= n) return;
+  cmd({ op: 'hold', c: c % 3 }); Snd.sfx(0); renderGame();
+});
+
+// ---------------- Drehen ----------------
+let resolveAt = 0, resolveTimer = 0;
+function speed() { const s = M().settings.speed; return s === 'langsam' ? 1.5 : s === 'schnell' ? .6 : s === 'turbo' ? .3 : 1; }
+function doSpin() {
+  if (!st.hasRun) return;
+  if (R().phase === 'shop') return openShop();
+  if (spinning) { if (reelAnim) for (const c of reelAnim.cols) c.stopAt = Math.min(c.stopAt, performance.now()); return; }
+  if (awaitResolve) { tallySkip(); clearTimeout(resolveTimer); resolveTimer = setTimeout(resolve, 150); return; }
+  if (!st.canSpin) return;
+  const prevScore = R().score; const held = [...R().held];
+  cmd({ op: 'spin' }); if (!st.res.ok) return;
+  spinning = true; firedJokers.clear(); tallyClear(); tally.scoreFrom = prevScore;
+  const n = R().field, sp = speed() * (M().settings.reduce ? .2 : 1), now = performance.now();
+  reelAnim = { start: now, cols: [] };
+  for (let c = 0; c < n; c++) reelAnim.cols.push({ stopAt: held[c % 3] ? now : now + (700 + c * 330) * sp, strip: R().reels[c % 3].filter(Boolean).length ? R().reels[c % 3].filter(Boolean) : ['cherry'], stopped: held[c % 3] });
+  Snd.sfx(6); renderGame();
+  const tick = () => {
+    if (!spinning) return; const t = performance.now(); let all = true;
+    for (const c of reelAnim.cols) { if (!c.stopped && t >= c.stopAt) { c.stopped = true; Snd.sfx(-1); } all = all && c.stopped; }
+    if (!all) { Snd.sfx(-2); return setTimeout(tick, 75); }
+    spinning = false; reelAnim = null; spinDone();
+  };
+  setTimeout(tick, 75);
+}
+function spinDone() {
+  awaitResolve = true; resolveAt = performance.now();
+  const L = st.last, r = R();
+  // gewirkte Joker (Log-Einträge beginnen mit dem Namen)
+  for (const j of r.jokers) { const d = J(j.id); if (!d) continue; const hit = L.wins.some(w => w.log.some(l => l.startsWith(d.name))) || L.slog.some(l => l.startsWith(d.name)); if (hit) firedJokers.add(j.id); }
+  firedT = performance.now(); if (firedJokers.size) Snd.sfx(12);
+  if (r.freeWon > 0) { Snd.sfx(15); toast(`FREE SPINS! +${r.freeWon} Freispiele`); }
+  if (L.changes.some(c => c.by === 'hiro')) Snd.sfx(13); if (L.changes.some(c => c.by === 'mira')) Snd.sfx(14);
+  const big = L.wins.length && (L.total >= st.target * .4 || L.wins.length >= 3);
+  const started = tallyStart(L);
+  if (!started) { if (L.wins.length) Snd.sfx(big ? 4 : 2, Math.floor(Math.log10(L.total + 1))); else Snd.sfx(7); if (L.money > 0) Snd.sfx(1); }
+  autosave();
+  renderGame();
+  const reached = r.score >= st.target;
+  const delay = reached ? 650 : !L.wins.length ? 450 : big ? 1200 : 800;
+  const wait = () => { if (tally.running) return resolveTimer = setTimeout(wait, 100); resolveTimer = setTimeout(resolve, delay); };
+  wait();
+  if (reached && !tally.running) toast('Ziel erreicht! Runde geschafft');
+}
+function resolve() {
+  if (!awaitResolve) return; awaitResolve = false;
+  const wasStory = st.kind === 'story', ante = R().ante, bi = R().bi, mode = R().mode;
+  cmd({ op: 'resolve' }); const end = st.res.end; autosave(true);
+  if (end === 1 || end === 3) Snd.sfx(5); if (end === 2) Snd.sfx(3);
+  onBlindResolved(end, { wasStory, ante, bi, mode });
+}
+function onBlindResolved(end, prev) {
+  if (end === 2) { // verloren
+    if (prev.wasStory) return playScenes([`ch${prev.ante}_defeat`], summaryScreen);
+    return summaryScreen();
+  }
+  if ((end === 1 || end === 3) && prev.bi === 2) Snd.sfx(11);
+  if ((end === 1 || end === 3) && prev.wasStory && prev.bi === 2) {
+    if (prev.ante >= D.constants.finalAnte) return playScenes([`ch${prev.ante}_outro`, 'epilog'], () => { cmd({ op: 'endRun' }); autosave(true); summaryScreen(); }, false);
+    toast(`Kapitel ${prev.ante} abgeschlossen!`); return playScenes([`ch${prev.ante}_outro`], enterGame);
+  }
+  if ((end === 1 || end === 3) && st.kind === 'endless' && prev.bi === 2 && prev.ante === D.constants.finalAnte) { toast('Abschnitt 8 überstanden – es geht endlos weiter!'); renderGame(); return openShop(); }
+  if (end === 1 || end === 3) {
+    if (R().won && R().ante === D.constants.finalAnte && R().bi === 2) return confirmBox('Automat gemeistert!', 'Du hast alle 8 Abschnitte geschafft. Möchtest du endlos weiterspielen? Mit „Run beenden“ siehst du die Zusammenfassung.', () => openShop(), 'Endlos weiterspielen', 'Run beenden', () => { cmd({ op: 'endRun' }); autosave(true); summaryScreen(); });
+    toast(end === 3 ? 'Vom Phönix gerettet!' : 'Blind geschafft!'); renderGame(); return openShop();
+  }
+  renderGame();
+}
+function afterNextBlind() {
+  tallyClear();
+  if (st.kind !== 'story') return bossIntro();
+  if (R().bi === 0) { toast(`Kapitel ${R().ante}`); return playScenes([`ch${R().ante}_intro`], enterGame); }
+  if (R().bi === 2) return playScenes([`ch${R().ante}_boss`], enterGame);
+}
+function villainOf(bossId) { const sb = (MODE('story') || {}).bosses || []; const i = sb.indexOf(bossId); const ch = i >= 0 ? STORY.chapters[i] : null; return ch ? ch.villain : ''; }
+function bossIntro(force) {
+  const band = $('boss-band'); if (!st.hasRun || !st.bossOn) { band.classList.add('hidden'); return; }
+  const r = R(), b = BOSS(r.boss.id) || {}, v = villainOf(r.boss.id), ch = v && STORY.characters[v];
+  band.innerHTML = `${ch ? `<img src="art/Story/${ch.art}.png">` : '<img src="art/Icons/jester.png" style="background:#fff">'}<div style="flex:1"><span class="caption red">BOSSKAMPF</span> <span class="bn">${esc(ch ? upper(ch.name) : upper(b.name))}</span><div class="hp"></div><div class="bt">${esc(bossText(r.boss.id))}</div></div><button class="btn primary">Los!</button>`;
+  band.classList.remove('hidden'); Snd.sfx(10);
+  band.querySelector('button').onclick = () => { band.classList.add('hidden'); Snd.sfx(0); };
+}
+$('spin-btn').onclick = () => { if (!$('boss-band').classList.contains('hidden')) { $('boss-band').classList.add('hidden'); return; } doSpin(); };
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+  const a = b.dataset.act; Snd.sfx(0);
+  if (a === 'menu') { if (screen === 'game' && (spinning || awaitResolve)) return; autosave(true); menu(); }
+  else if (a === 'editor') openEditor(); else if (a === 'cards') openCards(); else if (a === 'info') openInfo(); else if (a === 'settings') openSettings();
+}));
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!$('overlay').classList.contains('hidden')) return; if (screen === 'game') $('spin-btn').click(); if (screen === 'story') $('pg-next').click(); }
+  if (e.code === 'KeyM' && st.meta) toggleMusic();
+  if (e.code === 'Escape') { if (!$('overlay').classList.contains('hidden')) closePanel(); else if (screen === 'story') $('pg-skip').click(); }
+});
+
+// ---------------- Schrittweise Auswertung ----------------
+const tally = { active: false, running: false, steps: [], shown: 0, stepT: 0, total: 0, sub: 0, totalT: 0, focus: -1, pulseId: '', pulseT: 0, scoreFrom: 0, last: 0 };
+function tallyClear() { Object.assign(tally, { active: false, running: false, steps: [], shown: 0, focus: -1, pulseId: '' }); $('tally-wrap').classList.remove('show'); $('hud-info').classList.remove('hidden'); }
+function jokerIdOfLog(log) { for (const j of R().jokers) { const d = J(j.id); if (d && log.startsWith(d.name + ' ')) return { id: j.id, name: d.name }; } return null; }
+function tallyStart(L) {
+  const mode = M().settings.tally || 'normal'; if (mode === 'aus' || !L.wins.length) return false;
+  const S = []; tally.total = L.total; tally.sub = L.sum;
+  L.wins.forEach((w, i) => {
+    if (i >= 12) return;
+    S.push({ k: 'head', win: i, l: `${(LINE(w.lid) || {}).name || 'Linie'} · ${w.kind === 'triple' ? '3×' : '2×'} ${(SYM(w.target) || {}).name || ''}`, r: `${num(w.chips0)} × ${dec(w.mult0)}`, chips: w.chips0, mult: w.mult0, dur: .4, col: (LINE(w.lid) || {}).col || '#1E5FB4' });
+    w.log.forEach((lg, k) => { const jd = jokerIdOfLog(lg); const r = jd ? lg.slice(jd.name.length + 1) : ''; const tr = w.trail[k] || [w.chips, w.mult]; S.push({ k: 'joker', win: i, id: jd ? jd.id : '', l: jd ? jd.name : lg, r, chips: tr[0], mult: tr[1], dur: .3, col: r.includes('Chips') ? '#1A6BD9' : r.startsWith('x') ? '#8E2EBF' : '#E53935' }); });
+    const lastM = w.trail.length ? w.trail[w.trail.length - 1][1] : w.mult0;
+    if (lastM > 0 && Math.abs(w.mult / lastM - 1) > .02) S.push({ k: 'rule', win: i, l: 'Boss-Regel (Mult)', r: '×' + dec(w.mult / lastM), dur: .25, col: w.mult < lastM ? '#D32F2F' : '#18904F', chips: w.chips, mult: w.mult });
+    if (w.retrig > 1) S.push({ k: 'rule', win: i, l: 'Doppelt gezählt', r: '×' + w.retrig, dur: .25, col: '#E53935', chips: w.chips, mult: w.mult * w.retrig });
+    const raw = w.chips * w.mult, fac = raw > 0 ? w.score / (raw * Math.max(1, w.retrig)) : 1;
+    if (Math.abs(fac - 1) > .02) S.push({ k: 'rule', win: i, l: w.wf < 1 ? 'Zusatzfenster' : fac < 1 ? 'Boss-Regel' : 'Boss-Bonus', r: '×' + dec(fac), dur: .25, col: fac < 1 ? '#D32F2F' : '#18904F', chips: w.chips, mult: w.mult * w.retrig * fac });
+    S.push({ k: 'score', win: i, l: 'Treffer', r: '= ' + num(w.score), dur: .32, chips: w.chips, mult: w.mult * w.retrig * fac });
+  });
+  if (L.wins.length > 12) { const rest = L.wins.slice(12).reduce((a, w) => a + w.score, 0); S.push({ k: 'score', l: `+ ${L.wins.length - 12} weitere Treffer`, r: '= ' + num(rest), dur: .4 }); }
+  S.push({ k: 'sub', l: 'ZWISCHENSUMME', r: num(L.sum), dur: .4, mult: 1 });
+  let prod = 1;
+  for (const s of L.slog) { const p = s.lastIndexOf(' x'); if (p <= 0) continue; const v = parseFloat(s.slice(p + 2)); if (!(v > 0)) continue; prod *= v; const jd = jokerIdOfLog(s); S.push({ k: 'spinx', id: jd ? jd.id : '', l: s.slice(0, p), r: '×' + dec(v), mult: prod, dur: .36, col: '#8E2EBF' }); }
+  const want = L.sum > 0 ? L.total / L.sum : 1;
+  if (L.sum > 0 && Math.abs(want / prod - 1) > .01) S.push({ k: 'spinx', l: want / prod > 1 ? 'Kombo & Turbo' : 'Hausvorteil', r: '×' + dec(want / prod), mult: want, dur: .36, col: '#8E2EBF' });
+  S.push({ k: 'total', l: 'GESAMT', r: num(L.total), mult: want, dur: .95 });
+  if (L.money > 0) S.push({ k: 'money', l: 'Geld', r: '+$' + L.money, dur: .3, col: '#E53935' });
+  const sum = S.reduce((a, s) => a + s.dur, 0), sp = mode === 'schnell' ? .45 : 1, cap = sp >= .99 ? 6 : 2.5, k = Math.min(sp, cap / Math.max(.01, sum));
+  S.forEach(s => s.dur = Math.max(.07, s.dur * k));
+  Object.assign(tally, { active: true, running: true, steps: S, shown: 0, stepT: 0, totalT: 0, last: performance.now(), focus: -1 });
+  $('tally-wrap').classList.add('show'); $('hud-info').classList.add('hidden');
+  requestAnimationFrame(tallyTick); return true;
+}
+function tallyShownTotal() { const ti = tally.steps.findIndex(s => s.k === 'total'); if (ti < 0 || tally.shown <= ti) return 0; const t = Math.min(1, tally.totalT); return tally.total * (1 - Math.pow(1 - t, 3)); }
+function tallySkip() { if (!tally.running) return; tally.shown = tally.steps.length; tally.totalT = 1; tally.running = false; tally.hideAt = performance.now() + 2500; Snd.sfx(4, 1); tallyRender(); renderGame(); }
+function tallyTick(t) {
+  if (!tally.running) return;
+  const dt = Math.min(.1, (t - tally.last) / 1000); tally.last = t; tally.stepT += dt;
+  if (tally.shown > 0 && tally.steps[tally.shown - 1].k === 'total') tally.totalT = Math.min(1, tally.totalT + dt / Math.max(.05, tally.steps[tally.shown - 1].dur));
+  const d = tally.shown === 0 ? .05 : tally.steps[tally.shown - 1].dur;
+  if (tally.stepT >= d) {
+    tally.stepT = 0; const s = tally.steps[tally.shown++];
+    if (s.id) { tally.pulseId = s.id; tally.pulseT = performance.now(); }
+    tally.focus = s.win >= 0 && s.k !== 'sub' ? s.win : (s.k === 'joker' ? tally.focus : -1);
+    const snd = { head: -1, joker: 12, rule: -1, score: 2, sub: 8, spinx: 14, total: s.k === 'total' && Math.log10(s.mult * tally.sub + 1) >= 4 ? 4 : 2, money: 1 }[s.k];
+    Snd.sfx(snd, s.k === 'score' ? Math.min(tally.shown, 8) : 0);
+    if (tally.shown >= tally.steps.length) { tally.running = false; tally.totalT = 1; tally.hideAt = performance.now() + 3500; if (R() && R().score >= st.target) toast('Ziel erreicht! Runde geschafft'); }
+  }
+  tallyRender(); const sb = $('score-big'); if (sb) { sb.textContent = num(shownScore()); $('score-bar').style.width = Math.min(100, shownScore() / Math.max(1, st.target) * 100) + '%'; } renderStatus();
+  if (tally.running) requestAnimationFrame(tallyTick);
+}
+function tallyRender() {
+  const box = $('tally-wrap'); const S = tally.steps; let rows = '';
+  const first = Math.max(0, tally.shown - 9);
+  for (let i = first; i < tally.shown; i++) {
+    const s = S[i], nw = i === tally.shown - 1 && tally.running;
+    const art = s.id ? `<img src="art/Jokers/${s.id}.png" style="width:20px;height:20px;vertical-align:middle;margin-right:4px">` : '';
+    const val = s.k === 'total' ? num(tallyShownTotal()) : s.r;
+    const cls = s.k === 'sub' || s.k === 'total' ? 'trow big' : 'trow ' + s.k;
+    rows += `<div class="${cls}${nw ? ' new' : ''}"><span class="tl">${s.k === 'head' ? `<i style="background:${s.col}"></i>` : ''}${art}${esc(s.l)}</span><span class="tr" style="color:${s.k === 'total' ? 'var(--red)' : s.col || 'inherit'}">${esc(val)}</span></div>`;
+  }
+  const cur = S[Math.max(0, tally.shown - 1)] || {}; const spinPhase = ['sub', 'spinx', 'total', 'money'].includes(cur.k) || tally.shown === 0;
+  let A = cur.chips, B = cur.mult, LA = 'CHIPS', LB = 'MULT';
+  if (spinPhase) { A = tally.sub; B = 1; for (let i = 0; i < tally.shown; i++) if (S[i].k === 'spinx' || S[i].k === 'total') B = S[i].mult; LA = 'SUMME'; LB = 'DREH ×'; }
+  if (tally.shown === 0 && S.length) { A = S[0].chips; B = S[0].mult; LA = 'CHIPS'; LB = 'MULT'; }
+  const tot = tallyShownTotal(), showTot = tot > 0 || !tally.running;
+  box.innerHTML = `<div class="ink-panel tallyp"><div class="tb"><span>AUSWERTUNG</span>${tally.running ? '<small>Tippen = überspringen</small>' : ''}</div><div class="trows">${rows}</div>
+    <div class="cm"><div class="vb chips"><small>${LA}</small><b>${num(A)}</b></div><span>×</span><div class="vb mult"><small>${LB}</small><b>${dec(B)}</b></div></div>
+    <div class="ttot" style="color:${showTot ? (tally.total >= st.target ? 'var(--mint)' : 'var(--red)') : 'var(--faint)'}">${showTot ? '= ' + num(tot) : 'GESAMT ?'}</div></div>`;
+}
+$('tally-wrap').addEventListener('click', () => { if (tally.running) { tallySkip(); } });

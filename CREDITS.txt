@@ -1,0 +1,34 @@
+﻿SLOT OVERDRIVE – verwendete fremde Inhalte (alle kostenlos, kommerzielle Nutzung erlaubt)
+
+Effekt-Texturen (Content/Art/Fx): Kenney "Particle Pack" – Kenney Vleugels, kenney.nl – CC0 1.0
+  aufbereitet mit Tools/Art/prepare_assets.ps1 (Alpha aus Helligkeit, 256 px)
+Hintergrund (Content/Art/Backdrop.jpg): Poly Haven HDRI "Shanghai Bund" – polyhaven.com – CC0 1.0
+  Ausschnitt, weichgezeichnet und abgedunkelt mit Tools/Art/prepare_assets.ps1
+Schrift (Content/Fonts/Bungee-Regular.ttf): Bungee – The Bungee Project Authors – SIL Open Font License 1.1
+Symbole, Kartensymbole, Joker (Content/Art/Symbols, Icons, Jokers): eigene Vektorgrafik der Web-App (Reference/WebApp)
+Slot-Automat (Content/Art/Machine): Fab "Casino FREE - Low Poly 3D Models Pack" von ithappy (ithappystudios.com) – Fab Standard License, 0 €
+  Modell Slot_Machine_02, mit Blender gerendert (Tools/Art/render_machine.py) und zugeschnitten (Tools/Art/make_machine.ps1)
+Schriften (Content/Fonts): Audiowide (Astigmatic) und Rajdhani (Indian Type Foundry) – SIL Open Font License 1.1
+Weltraum-Hintergrund, holografischer Rahmen: im Code gezeichnet (eigene Arbeit)
+
+
+Manga-Stil (2026-11-29):
+Schriften (Content/Fonts): Bangers (Vernon Adams) und M PLUS Rounded 1c (Coji Morishita, M+ Fonts Project) – SIL Open Font License 1.1, je von Google Fonts
+Symbole, Joker, Icons: Tuschekontur und Comic-Schatten mit Tools/Art/make_manga_art.ps1 aus den eigenen Motiven (Content/Art/_classic) erzeugt
+Papier, Rasterpunkte, Speedlines, Soundwörter: im Code gezeichnet (eigene Arbeit)
+Figuren und Symbole: eigene Arbeit, im Code gezeichnet (make_manga_symbols.ps1, make_story_characters.ps1)
+
+Walzen-Symbole (Action-Manga, 29.11.2026): Motive von game-icons.net – Icons made by Lorc, Delapouite, Faithtoken, Sbed and DarkZaitzev. Available on https://game-icons.net – CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  sowie Kämpfer-Silhouetten aus "fantasy action icons and card design" von zonked (opengameart.org) – CC0
+  bearbeitet (Plakette, Speedlines, Rasterton, Kontur) mit Tools/Art/make_action_symbols.ps1; Quellen + Lizenzen in Tools/Art/action_sources
+
+== Musik und Klänge (seit 2026-11-30, alle CC0 / Public Domain, kommerziell erlaubt, keine Nennung nötig) ==
+Content/Audio/Music/run.wav    "Determination - Anime Style Music" von HydroGene, CC0 - https://opengameart.org/content/determination-anime-style-music
+Content/Audio/Music/boss.wav   "JRPG Epic Rock Battle Theme #1" von HydroGene, CC0 - https://opengameart.org/content/jrpg-epic-rock-battle-theme-1
+Content/Audio/Music/menu.wav   "Self Discipline" von Tsorthan Grove, CC0 - https://opengameart.org/content/self-discipline
+Content/Audio/Music/story.wav  "Hot Springs Town" von Kistol, CC0 - https://opengameart.org/content/hot-springs-town
+Content/Audio/Sfx/*            Kenney (kenney.nl), CC0: "Casino Audio", "Interface Sounds", "85 Short Music Jingles"
+                               https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+                               https://opengameart.org/content/interface-sounds
+                               https://opengameart.org/content/85-short-music-jingles
+Umgewandelt mit Tools/Audio/convert_to_wav.ps1 (libsndfile aus der Unreal Engine). Nicht genannte Klänge (Walzen, Hebel, Feuer, Magie usw.) werden weiterhin im Code erzeugt.

@@ -1,0 +1,1974 @@
+{
+    "version":  1,
+    "source":  "Slot Overdrive Web-App (core.js/meta.js) – automatisch exportiert",
+    "rarities":  [
+                     {
+                         "n":  "Gewöhnlich",
+                         "w":  50,
+                         "jp":  5
+                     },
+                     {
+                         "n":  "Ungewöhnlich",
+                         "w":  32,
+                         "jp":  7
+                     },
+                     {
+                         "n":  "Selten",
+                         "w":  14,
+                         "jp":  9
+                     },
+                     {
+                         "n":  "Legendär",
+                         "w":  4,
+                         "jp":  12
+                     }
+                 ],
+    "qualities":  [
+                      {
+                          "n":  "Normal",
+                          "cm":  1,
+                          "fx":  ""
+                      },
+                      {
+                          "n":  "Verbessert",
+                          "cm":  1.5,
+                          "fx":  "Chips ×1,5"
+                      },
+                      {
+                          "n":  "Gold",
+                          "cm":  2,
+                          "fx":  "Chips ×2, +Mult in Höhe des Ratings, +$1 im Treffer"
+                      },
+                      {
+                          "n":  "Diamant",
+                          "cm":  3,
+                          "fx":  "Chips ×3, ×1,5 Mult im Treffer"
+                      }
+                  ],
+    "symbols":  [
+                    {
+                        "id":  "lemon",
+                        "name":  "Blitzschlag",
+                        "rar":  0,
+                        "r":  1,
+                        "price":  2,
+                        "chips":  10,
+                        "lc":  5,
+                        "fx":  "Kampf-Symbol. Solide Grundpunkte.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "cherry",
+                        "name":  "Flammenfaust",
+                        "rar":  0,
+                        "r":  2,
+                        "price":  3,
+                        "chips":  12,
+                        "lc":  4,
+                        "fx":  "Kampf-Symbol. +10 Chips für jede weitere Flammenfaust im selben Treffer.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "grape",
+                        "name":  "Shuriken",
+                        "rar":  0,
+                        "r":  2,
+                        "price":  3,
+                        "chips":  15,
+                        "lc":  5,
+                        "fx":  "Kampf-Symbol. Hohe Grundpunkte.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "melon",
+                        "name":  "Drachenkopf",
+                        "rar":  0,
+                        "r":  2,
+                        "price":  3,
+                        "chips":  22,
+                        "lc":  6,
+                        "fx":  "Kampf-Symbol. Sehr hohe Grundpunkte – aber nur Dreifach-Treffer zählen.",
+                        "lock":  "spins100",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "coin",
+                        "name":  "Kristall",
+                        "rar":  1,
+                        "r":  2,
+                        "price":  4,
+                        "chips":  5,
+                        "lc":  2,
+                        "fx":  "Kampf-Symbol. +$1 für jeden sichtbaren Kristall nach dem Dreh – auch ohne Treffer.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "bell",
+                        "name":  "Feuerball",
+                        "rar":  1,
+                        "r":  3,
+                        "price":  5,
+                        "chips":  20,
+                        "lc":  6,
+                        "fx":  "Kampf-Symbol. +$2 pro Feuerball in einem Treffer.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "clover",
+                        "name":  "Giftnebel",
+                        "rar":  1,
+                        "r":  3,
+                        "price":  5,
+                        "chips":  8,
+                        "lc":  3,
+                        "fx":  "Kampf-Symbol. +2 Mult pro Giftnebel in einem Treffer.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "star",
+                        "name":  "Aura-Meister",
+                        "rar":  2,
+                        "r":  4,
+                        "price":  7,
+                        "chips":  10,
+                        "lc":  4,
+                        "fx":  "Meditierender Kämpfer. Seine Aura verdoppelt die Chips der Felder links und rechts – auch wenn er selbst nicht trifft.",
+                        "lock":  "ch2",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "diamond",
+                        "name":  "Oni, der Dämon",
+                        "rar":  2,
+                        "r":  4,
+                        "price":  8,
+                        "chips":  25,
+                        "lc":  8,
+                        "fx":  "Fähigkeit: Dämonen-Multiplikator – ×2 Mult pro Oni in einem Treffer.",
+                        "lock":  "ch3",
+                        "epic":  true
+                    },
+                    {
+                        "id":  "seven",
+                        "name":  "Ren, der Samurai",
+                        "rar":  2,
+                        "r":  4,
+                        "price":  8,
+                        "chips":  30,
+                        "lc":  10,
+                        "fx":  "Samurai mit Katana. Dreifach-Treffer: zusätzlich ×3 Mult.",
+                        "lock":  "a3",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "horseshoe",
+                        "name":  "Raiko, Blitz-Kämpfer",
+                        "rar":  2,
+                        "r":  4,
+                        "price":  8,
+                        "chips":  12,
+                        "lc":  5,
+                        "fx":  "Fähigkeit: Blitzschlag – Treffer mit Raiko werden zweimal gewertet.",
+                        "lock":  "spin1000",
+                        "epic":  true
+                    },
+                    {
+                        "id":  "wild",
+                        "name":  "Manga-Joker",
+                        "rar":  3,
+                        "r":  5,
+                        "price":  10,
+                        "chips":  15,
+                        "lc":  5,
+                        "fx":  "Klassischer Joker: ersetzt jedes Symbol und übernimmt dessen Werte und Effekt.",
+                        "lock":  "boss3",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "crown",
+                        "name":  "Ryujin, der Legendäre",
+                        "rar":  3,
+                        "r":  5,
+                        "price":  11,
+                        "chips":  20,
+                        "lc":  8,
+                        "fx":  "Legendärer Krieger. Treffer: ×Mult in Höhe des Abschnitts und Bonusrunde (+1 Dreh).",
+                        "lock":  "a6",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "ice",
+                        "name":  "Eislanze",
+                        "rar":  1,
+                        "r":  1,
+                        "price":  4,
+                        "chips":  14,
+                        "lc":  2,
+                        "fx":  "Kampf-Symbol. 14 Chips – kalt und zuverlässig.",
+                        "lock":  "",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "yuki",
+                        "name":  "Yuki, die Klingentänzerin",
+                        "rar":  1,
+                        "r":  2,
+                        "price":  5,
+                        "chips":  18,
+                        "lc":  3,
+                        "fx":  "Klingentänzerin mit wirbelndem Schwert. 18 Chips.",
+                        "lock":  "ch1",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "hiro",
+                        "name":  "Hiro, der Feuerkämpfer",
+                        "rar":  2,
+                        "r":  2,
+                        "price":  7,
+                        "chips":  20,
+                        "lc":  3,
+                        "fx":  "Fähigkeit Flammenwalze: Seine ganze Walze fängt Feuer und wird zum Symbol aus der Mitte der Nachbarwalze.",
+                        "lock":  "ch2",
+                        "epic":  true
+                    },
+                    {
+                        "id":  "mira",
+                        "name":  "Mira, die Magierin",
+                        "rar":  2,
+                        "r":  2,
+                        "price":  7,
+                        "chips":  16,
+                        "lc":  3,
+                        "fx":  "Fähigkeit Verwandlung: Die Felder links und rechts von ihr werden zum häufigsten Symbol im Feld.",
+                        "lock":  "ch3",
+                        "epic":  true
+                    },
+                    {
+                        "id":  "jmyst",
+                        "name":  "Mystischer Joker",
+                        "rar":  2,
+                        "r":  2,
+                        "price":  8,
+                        "chips":  15,
+                        "lc":  2,
+                        "fx":  "Ersetzt jedes Symbol. +25 Chips im Treffer.",
+                        "lock":  "ch3",
+                        "epic":  true
+                    },
+                    {
+                        "id":  "jgold",
+                        "name":  "Goldener Joker",
+                        "rar":  3,
+                        "r":  2,
+                        "price":  9,
+                        "chips":  15,
+                        "lc":  2,
+                        "fx":  "Ersetzt jedes Symbol. +$2 für jeden Treffer, an dem er beteiligt ist.",
+                        "lock":  "ch4",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "jdemon",
+                        "name":  "Dämonen-Joker",
+                        "rar":  3,
+                        "r":  3,
+                        "price":  10,
+                        "chips":  15,
+                        "lc":  2,
+                        "fx":  "Ersetzt jedes Symbol. ×2 Mult im Treffer.",
+                        "lock":  "ch5",
+                        "epic":  false
+                    },
+                    {
+                        "id":  "jlegend",
+                        "name":  "Legendärer Joker",
+                        "rar":  3,
+                        "r":  3,
+                        "price":  12,
+                        "chips":  20,
+                        "lc":  3,
+                        "fx":  "Ersetzt jedes Symbol. Ein Treffer mit ihm startet eine Bonusrunde: +1 Dreh.",
+                        "lock":  "ch7",
+                        "epic":  false
+                    }
+                ],
+    "lines":  [
+                  {
+                      "id":  "mid",
+                      "name":  "Mitte",
+                      "rows":  [
+                                   1,
+                                   1,
+                                   1
+                               ],
+                      "col":  "#ffc93c"
+                  },
+                  {
+                      "id":  "top",
+                      "name":  "Oben",
+                      "rows":  [
+                                   0,
+                                   0,
+                                   0
+                               ],
+                      "col":  "#39e0a8"
+                  },
+                  {
+                      "id":  "bot",
+                      "name":  "Unten",
+                      "rows":  [
+                                   2,
+                                   2,
+                                   2
+                               ],
+                      "col":  "#5ab4ff"
+                  },
+                  {
+                      "id":  "d1",
+                      "name":  "Diagonale ↘",
+                      "rows":  [
+                                   0,
+                                   1,
+                                   2
+                               ],
+                      "col":  "#ff7ab8"
+                  },
+                  {
+                      "id":  "d2",
+                      "name":  "Diagonale ↗",
+                      "rows":  [
+                                   2,
+                                   1,
+                                   0
+                               ],
+                      "col":  "#ff9a3c"
+                  },
+                  {
+                      "id":  "v",
+                      "name":  "V-Linie",
+                      "rows":  [
+                                   0,
+                                   1,
+                                   0
+                               ],
+                      "col":  "#b48cff"
+                  },
+                  {
+                      "id":  "a",
+                      "name":  "Dach-Linie",
+                      "rows":  [
+                                   2,
+                                   1,
+                                   2
+                               ],
+                      "col":  "#7cf06a"
+                  },
+                  {
+                      "id":  "z1",
+                      "name":  "Zickzack",
+                      "rows":  [
+                                   0,
+                                   2,
+                                   0
+                               ],
+                      "col":  "#ff5a5a"
+                  },
+                  {
+                      "id":  "z2",
+                      "name":  "Zackzick",
+                      "rows":  [
+                                   2,
+                                   0,
+                                   2
+                               ],
+                      "col":  "#4de4ff"
+                  }
+              ],
+    "upgrades":  [
+                     {
+                         "id":  "extraSpin",
+                         "name":  "Extra-Hebel",
+                         "max":  3,
+                         "priceBase":  6,
+                         "priceStep":  2,
+                         "fx":  "+1 Drehung pro Blind.",
+                         "lock":  ""
+                     },
+                     {
+                         "id":  "amp",
+                         "name":  "Verstärker",
+                         "max":  5,
+                         "priceBase":  5,
+                         "priceStep":  3,
+                         "fx":  "+1 Mult auf jeden Treffer.",
+                         "lock":  ""
+                     },
+                     {
+                         "id":  "combo",
+                         "name":  "Kettenreaktion",
+                         "max":  1,
+                         "priceBase":  8,
+                         "priceStep":  0,
+                         "fx":  "Jede weitere Gewinnlinie im selben Dreh: +50 % auf den ganzen Dreh.",
+                         "lock":  "ch3"
+                     },
+                     {
+                         "id":  "hold",
+                         "name":  "Halte-Taste",
+                         "max":  3,
+                         "priceBase":  6,
+                         "priceStep":  2,
+                         "fx":  "+1 Halten pro Blind: eine Walze bleibt beim nächsten Dreh stehen.",
+                         "lock":  "ch1"
+                     },
+                     {
+                         "id":  "interest",
+                         "name":  "Sparschwein",
+                         "max":  2,
+                         "priceBase":  6,
+                         "priceStep":  0,
+                         "fx":  "Zins-Obergrenze +$3 (Zinsen: $1 je $5 Guthaben).",
+                         "lock":  "ch2"
+                     },
+                     {
+                         "id":  "jokerSlot",
+                         "name":  "Joker-Halterung",
+                         "max":  2,
+                         "priceBase":  10,
+                         "priceStep":  4,
+                         "fx":  "+2 Joker-Slots.",
+                         "lock":  "jk3"
+                     }
+                 ],
+    "cards":  [
+                  {
+                      "id":  "turbo",
+                      "name":  "Turbo",
+                      "rar":  1,
+                      "price":  4,
+                      "kind":  "effekt",
+                      "blind":  true,
+                      "fx":  "Nächster Dreh zählt ×3.",
+                      "lock":  ""
+                  },
+                  {
+                      "id":  "keks",
+                      "name":  "Glückskeks",
+                      "rar":  0,
+                      "price":  3,
+                      "kind":  "effekt",
+                      "blind":  true,
+                      "fx":  "Nächster Dreh: Paare zählen mit Dreifach-Mult (3).",
+                      "lock":  ""
+                  },
+                  {
+                      "id":  "bonus",
+                      "name":  "Bonusdrehs",
+                      "rar":  1,
+                      "price":  4,
+                      "kind":  "effekt",
+                      "blind":  true,
+                      "fx":  "+2 Drehungen in diesem Blind.",
+                      "lock":  ""
+                  },
+                  {
+                      "id":  "dup",
+                      "name":  "Duplikator",
+                      "rar":  0,
+                      "price":  3,
+                      "kind":  "effekt",
+                      "blind":  false,
+                      "fx":  "Kopiert ein zufälliges Symbol von deinen Walzen ins Inventar.",
+                      "lock":  ""
+                  },
+                  {
+                      "id":  "wert",
+                      "name":  "Wertsteigerung",
+                      "rar":  0,
+                      "price":  3,
+                      "kind":  "symbol",
+                      "fx":  "Ein Symbol wird „Verbessert“ (Chips ×1,5) und erhält dauerhaft +6 Chips je Rating-Stern.",
+                      "blind":  false,
+                      "lock":  ""
+                  },
+                  {
+                      "id":  "multi",
+                      "name":  "Multiplikator-Upgrade",
+                      "rar":  1,
+                      "price":  4,
+                      "kind":  "symbol",
+                      "fx":  "Ein Symbol erhält dauerhaft +1 Mult je Rating-Stern, wenn es in einem Treffer liegt.",
+                      "blind":  false,
+                      "lock":  "ch1"
+                  },
+                  {
+                      "id":  "gold",
+                      "name":  "Gold-Verwandlung",
+                      "rar":  1,
+                      "price":  5,
+                      "kind":  "symbol",
+                      "fx":  "Ein Symbol wird Gold: Chips ×2, +Mult in Höhe seines Ratings und +$1 pro Treffer.",
+                      "blind":  false,
+                      "lock":  "ch2"
+                  },
+                  {
+                      "id":  "aufwert",
+                      "name":  "Symbol-Aufwertung",
+                      "rar":  2,
+                      "price":  6,
+                      "kind":  "symbol",
+                      "fx":  "Ein Symbol wird zu einem zufälligen Symbol der nächsthöheren Seltenheit. Legendäre steigen eine Qualitätsstufe.",
+                      "blind":  false,
+                      "lock":  "ch3"
+                  },
+                  {
+                      "id":  "diamant",
+                      "name":  "Diamant-Verwandlung",
+                      "rar":  2,
+                      "price":  8,
+                      "kind":  "symbol",
+                      "fx":  "Ein Symbol erhält die Qualität Diamant: Chips ×3 und ×1,5 Mult in jedem Treffer.",
+                      "blind":  false,
+                      "lock":  "ch4"
+                  },
+                  {
+                      "id":  "feld4",
+                      "name":  "Feld 4×4",
+                      "rar":  2,
+                      "price":  8,
+                      "kind":  "effekt",
+                      "fx":  "Wirkt sofort beim Kauf: baut dein Spielfeld dauerhaft auf 4×4 aus: 4 Fenster werden gewertet (jedes weitere zählt 60 %) – mehr Treffer, mehr Punkte.",
+                      "blind":  false,
+                      "lock":  "ch2"
+                  },
+                  {
+                      "id":  "feld5",
+                      "name":  "Feld 5×5",
+                      "rar":  3,
+                      "price":  12,
+                      "kind":  "effekt",
+                      "fx":  "Wirkt sofort beim Kauf: baut dein Spielfeld dauerhaft auf 5×5 aus: 9 Fenster werden gewertet (jedes weitere zählt 60 %) – viel mehr Punkte.",
+                      "blind":  false,
+                      "lock":  "ch4"
+                  },
+                  {
+                      "id":  "feld6",
+                      "name":  "Feld 6×6",
+                      "rar":  3,
+                      "price":  16,
+                      "kind":  "effekt",
+                      "fx":  "Einmalig. Wirkt sofort beim Kauf: baut dein Spielfeld dauerhaft auf 6×6 aus: 16 Fenster werden gewertet (jedes weitere zählt 60 %) – maximale Punkte.",
+                      "blind":  false,
+                      "lock":  "ch6"
+                  }
+              ],
+    "bosses":  [
+                   {
+                       "id":  "sperre",
+                       "name":  "Die Sperre",
+                       "desc":  "Deine erfolgreichste Linie „{line}“ ist gesperrt."
+                   },
+                   {
+                       "id":  "rost",
+                       "name":  "Der Rost",
+                       "desc":  "Walze {reel} ist verrostet: nicht editierbar, nicht haltbar. Der Rost wandert alle 2 Drehs weiter."
+                   },
+                   {
+                       "id":  "stille",
+                       "name":  "Die Stille",
+                       "desc":  "{sym}: kein Effekt, halbe Chips."
+                   },
+                   {
+                       "id":  "daempfer",
+                       "name":  "Der Dämpfer",
+                       "desc":  "Jeder Mult wird halbiert."
+                   },
+                   {
+                       "id":  "geiz",
+                       "name":  "Der Geizhals",
+                       "desc":  "2 Drehungen weniger. Flut: Jeder Dreh ohne Treffer kostet $1."
+                   },
+                   {
+                       "id":  "perfekt",
+                       "name":  "Der Perfektionist",
+                       "desc":  "Paare geben nur die halben Punkte, Drillinge dafür ×1,5."
+                   },
+                   {
+                       "id":  "fessel",
+                       "name":  "Die Fessel",
+                       "desc":  "Dein Joker ganz links ist gefesselt – ab 4 Jokern auch der zweite."
+                   },
+                   {
+                       "id":  "croupier",
+                       "name":  "Der Croupier",
+                       "desc":  "Endboss: Mult halbiert, 2 Drehungen weniger. Hausvorteil: Drehs ohne Drilling zählen nur 80 %."
+                   }
+               ],
+    "jokers":  [
+                   {
+                       "id":  "multi",
+                       "name":  "Multiplikator",
+                       "rar":  0,
+                       "fx":  "+4 Mult auf jeden Treffer.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "cherrym",
+                       "name":  "Feuermeister",
+                       "rar":  0,
+                       "fx":  "Flammenfaust-Treffer: +30 Chips pro Flammenfaust.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "zitrus",
+                       "name":  "Donnergott",
+                       "rar":  0,
+                       "fx":  "Blitzschlag-Treffer: +8 Mult.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "winzer",
+                       "name":  "Schattenschmied",
+                       "rar":  0,
+                       "fx":  "Shuriken-Treffer: +12 Chips für jedes sichtbare Shuriken auf dem ganzen Bildschirm.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "sparer",
+                       "name":  "Sparstrumpf",
+                       "rar":  0,
+                       "fx":  "Dreh ohne Treffer: +$2.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "pech",
+                       "name":  "Pechvogel",
+                       "rar":  0,
+                       "fx":  "Jeder Dreh ohne Treffer gibt diesem Joker dauerhaft +2 Mult. Gilt auf jeden Treffer.",
+                       "lock":  "nohit5",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "pair",
+                       "name":  "Paar-Profi",
+                       "rar":  0,
+                       "fx":  "Paare: +6 Mult.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "horizont",
+                       "name":  "Horizont",
+                       "rar":  0,
+                       "fx":  "Treffer auf waagerechten Linien: +25 Chips.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "kreuz",
+                       "name":  "Kreuzfahrer",
+                       "rar":  0,
+                       "fx":  "Treffer auf Diagonalen: ×1,5 Mult.",
+                       "lock":  "ch1",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "mitte",
+                       "name":  "Mittelpunkt",
+                       "rar":  0,
+                       "fx":  "Treffer auf Linien durch das Mittelfeld: +40 Chips.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "erst",
+                       "name":  "Frühstarter",
+                       "rar":  0,
+                       "fx":  "Der erste Dreh jedes Blinds zählt ×3.",
+                       "lock":  "ch1",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "letzt",
+                       "name":  "Letzte Chance",
+                       "rar":  0,
+                       "fx":  "Der letzte Dreh jedes Blinds zählt ×3.",
+                       "lock":  "ch1",
+                       "flag":  "",
+                       "price":  6
+                   },
+                   {
+                       "id":  "doppel",
+                       "name":  "Doppel-Joker",
+                       "rar":  1,
+                       "fx":  "Löst die Wertungs-Effekte des Jokers links neben sich ein zweites Mal aus.",
+                       "lock":  "lines5",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "lucky7",
+                       "name":  "Lucky Seven",
+                       "rar":  1,
+                       "fx":  "Ren-Treffer: ×2 Mult. Ren-Paare zählen mit Dreifach-Mult (3).",
+                       "lock":  "seven3",
+                       "flag":  "lucky7",
+                       "price":  8
+                   },
+                   {
+                       "id":  "wildcard",
+                       "name":  "Wildcard",
+                       "rar":  1,
+                       "fx":  "Gewinnlinien, in denen der Manga-Joker steckt: ×2 Mult.",
+                       "lock":  "zz",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "kette",
+                       "name":  "Kettenhund",
+                       "rar":  1,
+                       "fx":  "+2 Mult auf jeden Treffer für jede Gewinnlinie im selben Dreh.",
+                       "lock":  "ch2",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "magnet",
+                       "name":  "Kristallmagnet",
+                       "rar":  1,
+                       "fx":  "Jeder sichtbare Kristall: +$1 extra und +2 Mult auf jeden Treffer.",
+                       "lock":  "ch1",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "glock",
+                       "name":  "Feuersturm",
+                       "rar":  1,
+                       "fx":  "Feuerball-Treffer: +Chips in Höhe deines Guthabens (max. 150).",
+                       "lock":  "ch2",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "klee",
+                       "name":  "Giftmischer",
+                       "rar":  1,
+                       "fx":  "Jeder sichtbare Giftnebel: +2 Mult auf jeden Treffer – auch wenn er selbst nicht trifft.",
+                       "lock":  "ch1",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "sterng",
+                       "name":  "Innere Ruhe",
+                       "rar":  1,
+                       "fx":  "Die Aura des Aura-Meisters verdreifacht statt zu verdoppeln.",
+                       "lock":  "star2",
+                       "flag":  "sterng",
+                       "price":  8
+                   },
+                   {
+                       "id":  "leer",
+                       "name":  "Leerlauf",
+                       "rar":  1,
+                       "fx":  "Freie Walzenplätze zählen als Manga-Joker.",
+                       "lock":  "empty3",
+                       "flag":  "leer",
+                       "price":  8
+                   },
+                   {
+                       "id":  "sammler",
+                       "name":  "Sammler",
+                       "rar":  1,
+                       "fx":  "+1 Mult auf jeden Treffer für jede Symbolart auf deinen Walzen.",
+                       "lock":  "ch2",
+                       "flag":  "",
+                       "price":  8
+                   },
+                   {
+                       "id":  "zins",
+                       "name":  "Zinseszins",
+                       "rar":  1,
+                       "fx":  "Zins-Obergrenze +$5.",
+                       "lock":  "money50",
+                       "flag":  "zins",
+                       "price":  8
+                   },
+                   {
+                       "id":  "schleifer",
+                       "name":  "Schleifer",
+                       "rar":  2,
+                       "fx":  "Oni gibt ×3 statt ×2 Mult.",
+                       "lock":  "diam3",
+                       "flag":  "schleifer",
+                       "price":  10
+                   },
+                   {
+                       "id":  "spiegel",
+                       "name":  "Spiegel",
+                       "rar":  2,
+                       "fx":  "Paare zählen auch auf den äußeren Walzen 1 + 3.",
+                       "lock":  "purist",
+                       "flag":  "spiegel",
+                       "price":  10
+                   },
+                   {
+                       "id":  "ueber",
+                       "name":  "Überdruck",
+                       "rar":  2,
+                       "fx":  "Jede Gewinnlinie lädt diesen Joker dauerhaft um ×0,05 auf. Jeder Dreh zählt mit dem gesammelten Faktor.",
+                       "lock":  "s10k",
+                       "flag":  "",
+                       "price":  10
+                   },
+                   {
+                       "id":  "regenbogen",
+                       "name":  "Regenbogen",
+                       "rar":  2,
+                       "fx":  "Treffer mit mindestens 3 verschiedenen Symbolarten im selben Dreh: Dreh ×3.",
+                       "lock":  "div5",
+                       "flag":  "",
+                       "price":  10
+                   },
+                   {
+                       "id":  "tresor",
+                       "name":  "Tresor",
+                       "rar":  2,
+                       "fx":  "Dreh ×(1 + Guthaben ÷ 25).",
+                       "lock":  "a5",
+                       "flag":  "",
+                       "price":  10
+                   },
+                   {
+                       "id":  "jackpot",
+                       "name":  "Jackpot",
+                       "rar":  2,
+                       "fx":  "Dreifach-Treffer: ×2 Mult.",
+                       "lock":  "ch4",
+                       "flag":  "",
+                       "price":  10
+                   },
+                   {
+                       "id":  "architekt",
+                       "name":  "Architekt",
+                       "rar":  2,
+                       "fx":  "+20 Chips auf jeden Treffer für jeden Walzenplatz über 8.",
+                       "lock":  "lines9",
+                       "flag":  "",
+                       "price":  10
+                   },
+                   {
+                       "id":  "overdrive",
+                       "name":  "Overdrive",
+                       "rar":  3,
+                       "fx":  "Ab 2 Gewinnlinien im selben Dreh: Dreh ×Anzahl der Gewinnlinien.",
+                       "lock":  "win",
+                       "flag":  "",
+                       "price":  13
+                   },
+                   {
+                       "id":  "alchemist",
+                       "name":  "Alchemist",
+                       "rar":  3,
+                       "fx":  "Zu Beginn jedes Blinds wird ein gewöhnliches Symbol auf deinen Walzen in ein seltenes verwandelt.",
+                       "lock":  "rare",
+                       "flag":  "alchemist",
+                       "price":  13
+                   },
+                   {
+                       "id":  "orakel",
+                       "name":  "Orakel",
+                       "rar":  3,
+                       "fx":  "Der Shop bietet einen Joker mehr an. Neu würfeln kostet $1 weniger.",
+                       "lock":  "disc10",
+                       "flag":  "orakel",
+                       "price":  13
+                   },
+                   {
+                       "id":  "phoenix",
+                       "name":  "Phönix",
+                       "rar":  3,
+                       "fx":  "Verfehlst du ein Blind mit mindestens 50 % des Ziels, gilt es als bestanden. Der Phönix verbrennt dabei.",
+                       "lock":  "close90",
+                       "flag":  "phoenix",
+                       "price":  13
+                   },
+                   {
+                       "id":  "funke",
+                       "name":  "Zündfunke",
+                       "rar":  0,
+                       "fx":  "+3 Mult auf jeden Treffer.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6,
+                       "combo":  "fass",
+                       "comboFx":  "Das Pulverfass wächst nach jedem Dreh mit Treffer um ×1,1 – dauerhaft und ohne Grenze."
+                   },
+                   {
+                       "id":  "fass",
+                       "name":  "Pulverfass",
+                       "rar":  2,
+                       "fx":  "Ganzer Dreh ×1,5.",
+                       "lock":  "ch5",
+                       "flag":  "",
+                       "price":  10,
+                       "combo":  "funke",
+                       "comboFx":  "Wächst nach jedem Dreh mit Treffer um ×1,1 – dauerhaft und ohne Grenze."
+                   },
+                   {
+                       "id":  "echo",
+                       "name":  "Echo",
+                       "rar":  1,
+                       "fx":  "+1 Mult auf jeden Treffer, wächst nach jedem Dreh mit Treffer um +1 (dauerhaft).",
+                       "lock":  "ch3",
+                       "flag":  "",
+                       "price":  8,
+                       "combo":  "halle",
+                       "comboFx":  "Echo wächst dreimal so schnell (+3 pro Treffer-Dreh)."
+                   },
+                   {
+                       "id":  "halle",
+                       "name":  "Echohalle",
+                       "rar":  1,
+                       "fx":  "Drillinge: ×2 Mult.",
+                       "lock":  "ch3",
+                       "flag":  "",
+                       "price":  8,
+                       "combo":  "echo",
+                       "comboFx":  "Das Echo wächst dreimal so schnell."
+                   },
+                   {
+                       "id":  "goldader",
+                       "name":  "Goldader",
+                       "rar":  1,
+                       "fx":  "+$1 nach jedem Dreh mit Treffer.",
+                       "lock":  "ch3",
+                       "flag":  "",
+                       "price":  8,
+                       "combo":  "midas",
+                       "comboFx":  "+$3 statt +$1 nach jedem Dreh mit Treffer."
+                   },
+                   {
+                       "id":  "midas",
+                       "name":  "Midas",
+                       "rar":  3,
+                       "fx":  "Treffer: +Chips in Höhe deines Guthabens – ohne Obergrenze.",
+                       "lock":  "ch6",
+                       "flag":  "",
+                       "price":  13,
+                       "combo":  "goldader",
+                       "comboFx":  "Doppelt so viele Chips (2× dein Guthaben)."
+                   },
+                   {
+                       "id":  "zwilling",
+                       "name":  "Zwilling",
+                       "rar":  2,
+                       "fx":  "Treffer: ×1,5 Mult.",
+                       "lock":  "ch4",
+                       "flag":  "",
+                       "price":  10,
+                       "combo":  "spiegelbild",
+                       "comboFx":  "Beide geben ×3 statt ×1,5 Mult."
+                   },
+                   {
+                       "id":  "spiegelbild",
+                       "name":  "Spiegelbild",
+                       "rar":  2,
+                       "fx":  "Treffer: ×1,5 Mult.",
+                       "lock":  "ch4",
+                       "flag":  "",
+                       "price":  10,
+                       "combo":  "zwilling",
+                       "comboFx":  "Beide geben ×3 statt ×1,5 Mult."
+                   },
+                   {
+                       "id":  "schnuppe",
+                       "name":  "Sternschnuppe",
+                       "rar":  0,
+                       "fx":  "Paare: +40 Chips.",
+                       "lock":  "",
+                       "flag":  "",
+                       "price":  6,
+                       "combo":  "",
+                       "comboFx":  ""
+                   },
+                   {
+                       "id":  "pilz",
+                       "name":  "Glückspilz",
+                       "rar":  1,
+                       "fx":  "+$2 nach jedem Dreh mit mindestens 2 Treffern.",
+                       "lock":  "ch2",
+                       "flag":  "",
+                       "price":  8,
+                       "combo":  "",
+                       "comboFx":  ""
+                   }
+                   ,{"gen":1,"id":"g000","name":"Flammen-Ronin","rar":1,"fx":"Flammenfaust-Treffer: +72 Chips.","lock":"ch2","flag":"","price":8,"combo":"g001","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry","op":"chips","v":72,"with":"g001","wx":2}}
+                   ,{"gen":1,"id":"g001","name":"Flammen-Ninja","rar":1,"fx":"Flammenfaust-Treffer: +10 Mult.","lock":"ch2","flag":"","price":8,"combo":"g000","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry","op":"mult","v":10,"with":"g000","wx":2}}
+                   ,{"gen":1,"id":"g002","name":"Flammen-Mönch","rar":0,"fx":"Jeder Treffer: +8 Chips pro sichtbarem Flammenfaust.","lock":"ch3","flag":"","price":6,"combo":"g003","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":8,"per":"count:cherry","with":"g003","wx":2}}
+                   ,{"gen":1,"id":"g003","name":"Flammen-Samurai","rar":0,"fx":"Flammenfaust-Drilling: x2 Mult.","lock":"","flag":"","price":6,"combo":"g002","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry&kind:triple","op":"xmult","v":1,"with":"g002","wx":2}}
+                   ,{"gen":1,"id":"g004","name":"Flammen-Shinobi","rar":0,"fx":"Flammenfaust-Paar: +7 Mult.","lock":"","flag":"","price":6,"combo":"g005","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry&kind:pair","op":"mult","v":7,"with":"g005","wx":2}}
+                   ,{"gen":1,"id":"g005","name":"Flammen-Kunoichi","rar":0,"fx":"Waagrechte Linie: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g004","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.25,"with":"g004","wx":2}}
+                   ,{"gen":1,"id":"g006","name":"Flammen-Schmied","rar":0,"fx":"Jeder Treffer: +5 Chips. Wächst um +2 nach jedem Dreh, in dem Flammenfaust trifft (ohne Grenze).","lock":"ch1","flag":"","price":6,"combo":"g007","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":5,"grow":2,"gif":"sym:cherry","with":"g007","wx":2}}
+                   ,{"gen":1,"id":"g007","name":"Flammen-Jäger","rar":2,"fx":"Treffer-Dreh x1,1. Wächst um x0,05 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g006","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.052,"gif":"anytriple","with":"g006","wx":2}}
+                   ,{"gen":1,"id":"g008","name":"Flammen-Onmyoji","rar":0,"fx":"Mindestens 2x Flammenfaust sichtbar: Dreh x1,5.","lock":"ch3","flag":"","price":6,"combo":"g009","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:cherry>=2","op":"xspin","v":0.5,"with":"g009","wx":2}}
+                   ,{"gen":1,"id":"g009","name":"Flammen-Söldner","rar":0,"fx":"+$1 nach jedem Dreh, in dem Flammenfaust trifft.","lock":"","flag":"","price":6,"combo":"g008","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:cherry","op":"money","v":1,"with":"g008","wx":2}}
+                   ,{"gen":1,"id":"g010","name":"Flammen-Wächter","rar":0,"fx":"Jeder Treffer: +1,5 Mult pro sichtbarem Flammenfaust.","lock":"","flag":"","price":6,"combo":"g011","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":1.5,"per":"count:cherry","with":"g011","wx":2}}
+                   ,{"gen":1,"id":"g011","name":"Flammen-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"","flag":"","price":6,"combo":"g010","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g010","wx":2}}
+                   ,{"gen":1,"id":"g012","name":"Flammen-Kampfmagier","rar":1,"fx":"Flammenfaust-Treffer: +x0,4 Mult pro Feld im Treffer.","lock":"ch2","flag":"","price":8,"combo":"g013","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry","op":"xmult","v":0.4,"per":"n","with":"g013","wx":2}}
+                   ,{"gen":1,"id":"g013","name":"Flammen-Faustkämpfer","rar":3,"fx":"Flammenfaust-Treffer: +34 Chips pro Abschnitt.","lock":"ch8","flag":"","price":13,"combo":"g012","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:cherry","op":"chips","v":34,"per":"ante","with":"g012","wx":2}}
+                   ,{"gen":1,"id":"g014","name":"Flammen-Bogenschütze","rar":2,"fx":"Erster Dreh eines Blinds: x2,56.","lock":"ch7","flag":"","price":10,"combo":"g015","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":1.56,"with":"g015","wx":2}}
+                   ,{"gen":1,"id":"g015","name":"Flammen-Rebell","rar":1,"fx":"Jeder Treffer: +3 Mult. Wächst um +0,8 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g014","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":3,"grow":0.8,"gif":"nohit","with":"g014","wx":2}}
+                   ,{"gen":1,"id":"g016","name":"Frost-Ronin","rar":1,"fx":"Eislanze-Treffer: +94 Chips.","lock":"ch2","flag":"","price":8,"combo":"g017","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice","op":"chips","v":94,"with":"g017","wx":2}}
+                   ,{"gen":1,"id":"g017","name":"Frost-Ninja","rar":2,"fx":"Eislanze-Treffer: +20 Mult.","lock":"ch4","flag":"","price":10,"combo":"g016","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice","op":"mult","v":20,"with":"g016","wx":2}}
+                   ,{"gen":1,"id":"g018","name":"Frost-Mönch","rar":0,"fx":"Jeder Treffer: +10 Chips pro sichtbarem Eislanze.","lock":"ch1","flag":"","price":6,"combo":"g019","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":10,"per":"count:ice","with":"g019","wx":2}}
+                   ,{"gen":1,"id":"g019","name":"Frost-Samurai","rar":0,"fx":"Eislanze-Drilling: x2,3 Mult.","lock":"ch2","flag":"","price":6,"combo":"g018","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice&kind:triple","op":"xmult","v":1.3,"with":"g018","wx":2}}
+                   ,{"gen":1,"id":"g020","name":"Frost-Shinobi","rar":1,"fx":"Eislanze-Paar: +15 Mult.","lock":"ch2","flag":"","price":8,"combo":"g021","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice&kind:pair","op":"mult","v":15,"with":"g021","wx":2}}
+                   ,{"gen":1,"id":"g021","name":"Frost-Kunoichi","rar":0,"fx":"Diagonale: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g020","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"diag","op":"xmult","v":0.25,"with":"g020","wx":2}}
+                   ,{"gen":1,"id":"g022","name":"Frost-Schmied","rar":2,"fx":"Jeder Treffer: +17 Chips. Wächst um +7 nach jedem Dreh, in dem Eislanze trifft (ohne Grenze).","lock":"ch7","flag":"","price":10,"combo":"g023","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":17,"grow":7,"gif":"sym:ice","with":"g023","wx":2}}
+                   ,{"gen":1,"id":"g023","name":"Frost-Jäger","rar":2,"fx":"Treffer-Dreh x1,1. Wächst um x0,05 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g022","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.052,"gif":"anytriple","with":"g022","wx":2}}
+                   ,{"gen":1,"id":"g024","name":"Frost-Onmyoji","rar":1,"fx":"Mindestens 2x Eislanze sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g025","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:ice>=2","op":"xspin","v":0.8,"with":"g025","wx":2}}
+                   ,{"gen":1,"id":"g025","name":"Frost-Söldner","rar":0,"fx":"+$1 nach jedem Dreh, in dem Eislanze trifft.","lock":"ch2","flag":"","price":6,"combo":"g024","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:ice","op":"money","v":1,"with":"g024","wx":2}}
+                   ,{"gen":1,"id":"g026","name":"Frost-Wächter","rar":3,"fx":"Jeder Treffer: +8,2 Mult pro sichtbarem Eislanze.","lock":"ch8","flag":"","price":13,"combo":"g027","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":8.2,"per":"count:ice","with":"g027","wx":2}}
+                   ,{"gen":1,"id":"g027","name":"Frost-Klingentänzer","rar":1,"fx":"Ab 2 Treffern: Dreh +x0,13 pro Treffer.","lock":"ch2","flag":"","price":8,"combo":"g026","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.13,"per":"nwins","with":"g026","wx":2}}
+                   ,{"gen":1,"id":"g028","name":"Frost-Kampfmagier","rar":1,"fx":"Eislanze-Treffer: +x0,52 Mult pro Feld im Treffer.","lock":"ch2","flag":"","price":8,"combo":"g029","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice","op":"xmult","v":0.52,"per":"n","with":"g029","wx":2}}
+                   ,{"gen":1,"id":"g029","name":"Frost-Faustkämpfer","rar":0,"fx":"Eislanze-Treffer: +10 Chips pro Abschnitt.","lock":"","flag":"","price":6,"combo":"g028","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:ice","op":"chips","v":10,"per":"ante","with":"g028","wx":2}}
+                   ,{"gen":1,"id":"g030","name":"Frost-Bogenschütze","rar":1,"fx":"Letzter Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g031","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.96,"with":"g031","wx":2}}
+                   ,{"gen":1,"id":"g031","name":"Frost-Rebell","rar":1,"fx":"Jeder Treffer: +3 Mult. Wächst um +0,8 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g030","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":3,"grow":0.8,"gif":"nohit","with":"g030","wx":2}}
+                   ,{"gen":1,"id":"g032","name":"Donner-Ronin","rar":1,"fx":"Blitzschlag-Treffer: +72 Chips.","lock":"ch2","flag":"","price":8,"combo":"g033","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon","op":"chips","v":72,"with":"g033","wx":2}}
+                   ,{"gen":1,"id":"g033","name":"Donner-Ninja","rar":0,"fx":"Blitzschlag-Treffer: +6 Mult.","lock":"","flag":"","price":6,"combo":"g032","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon","op":"mult","v":6,"with":"g032","wx":2}}
+                   ,{"gen":1,"id":"g034","name":"Donner-Mönch","rar":0,"fx":"Jeder Treffer: +8 Chips pro sichtbarem Blitzschlag.","lock":"","flag":"","price":6,"combo":"g035","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":8,"per":"count:lemon","with":"g035","wx":2}}
+                   ,{"gen":1,"id":"g035","name":"Donner-Samurai","rar":2,"fx":"Blitzschlag-Drilling: x3,6 Mult.","lock":"ch2","flag":"","price":10,"combo":"g034","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon&kind:triple","op":"xmult","v":2.6,"with":"g034","wx":2}}
+                   ,{"gen":1,"id":"g036","name":"Donner-Shinobi","rar":1,"fx":"Blitzschlag-Paar: +11 Mult.","lock":"ch2","flag":"","price":8,"combo":"g037","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon&kind:pair","op":"mult","v":11,"with":"g037","wx":2}}
+                   ,{"gen":1,"id":"g037","name":"Donner-Kunoichi","rar":0,"fx":"Linie durch die Mitte: x1,25 Mult.","lock":"ch2","flag":"","price":6,"combo":"g036","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"midrow","op":"xmult","v":0.25,"with":"g036","wx":2}}
+                   ,{"gen":1,"id":"g038","name":"Donner-Schmied","rar":0,"fx":"Jeder Treffer: +5 Chips. Wächst um +2 nach jedem Dreh, in dem Blitzschlag trifft (ohne Grenze).","lock":"ch3","flag":"","price":6,"combo":"g039","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":5,"grow":2,"gif":"sym:lemon","with":"g039","wx":2}}
+                   ,{"gen":1,"id":"g039","name":"Donner-Jäger","rar":2,"fx":"Treffer-Dreh x1,1. Wächst um x0,05 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g038","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.052,"gif":"anytriple","with":"g038","wx":2}}
+                   ,{"gen":1,"id":"g040","name":"Donner-Onmyoji","rar":0,"fx":"Mindestens 2x Blitzschlag sichtbar: Dreh x1,5.","lock":"","flag":"","price":6,"combo":"g041","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:lemon>=2","op":"xspin","v":0.5,"with":"g041","wx":2}}
+                   ,{"gen":1,"id":"g041","name":"Donner-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Blitzschlag trifft.","lock":"ch4","flag":"","price":10,"combo":"g040","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:lemon","op":"money","v":2,"with":"g040","wx":2}}
+                   ,{"gen":1,"id":"g042","name":"Donner-Wächter","rar":0,"fx":"Jeder Treffer: +1,5 Mult pro sichtbarem Blitzschlag.","lock":"ch1","flag":"","price":6,"combo":"g043","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":1.5,"per":"count:lemon","with":"g043","wx":2}}
+                   ,{"gen":1,"id":"g043","name":"Donner-Klingentänzer","rar":3,"fx":"Ab 2 Treffern: Dreh +x0,34 pro Treffer.","lock":"ch8","flag":"","price":13,"combo":"g042","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.34,"per":"nwins","with":"g042","wx":2}}
+                   ,{"gen":1,"id":"g044","name":"Donner-Kampfmagier","rar":0,"fx":"Blitzschlag-Treffer: +x0,25 Mult pro Feld im Treffer.","lock":"ch3","flag":"","price":6,"combo":"g045","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon","op":"xmult","v":0.25,"per":"n","with":"g045","wx":2}}
+                   ,{"gen":1,"id":"g045","name":"Donner-Faustkämpfer","rar":0,"fx":"Blitzschlag-Treffer: +8 Chips pro Abschnitt.","lock":"","flag":"","price":6,"combo":"g044","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:lemon","op":"chips","v":8,"per":"ante","with":"g044","wx":2}}
+                   ,{"gen":1,"id":"g046","name":"Donner-Bogenschütze","rar":1,"fx":"Erster Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g047","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":0.96,"with":"g047","wx":2}}
+                   ,{"gen":1,"id":"g047","name":"Donner-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g046","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g046","wx":2}}
+                   ,{"gen":1,"id":"g048","name":"Wind-Ronin","rar":1,"fx":"Shuriken-Treffer: +72 Chips.","lock":"ch2","flag":"","price":8,"combo":"g049","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape","op":"chips","v":72,"with":"g049","wx":2}}
+                   ,{"gen":1,"id":"g049","name":"Wind-Ninja","rar":1,"fx":"Shuriken-Treffer: +10 Mult.","lock":"ch2","flag":"","price":8,"combo":"g048","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape","op":"mult","v":10,"with":"g048","wx":2}}
+                   ,{"gen":1,"id":"g050","name":"Wind-Mönch","rar":2,"fx":"Jeder Treffer: +21 Chips pro sichtbarem Shuriken.","lock":"ch3","flag":"","price":10,"combo":"g051","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":21,"per":"count:grape","with":"g051","wx":2}}
+                   ,{"gen":1,"id":"g051","name":"Wind-Samurai","rar":1,"fx":"Shuriken-Drilling: x2,6 Mult.","lock":"ch2","flag":"","price":8,"combo":"g050","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape&kind:triple","op":"xmult","v":1.6,"with":"g050","wx":2}}
+                   ,{"gen":1,"id":"g052","name":"Wind-Shinobi","rar":3,"fx":"Shuriken-Paar: +29 Mult.","lock":"ch8","flag":"","price":13,"combo":"g053","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape&kind:pair","op":"mult","v":29,"with":"g053","wx":2}}
+                   ,{"gen":1,"id":"g053","name":"Wind-Kunoichi","rar":0,"fx":"Waagrechte Linie: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g052","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.25,"with":"g052","wx":2}}
+                   ,{"gen":1,"id":"g054","name":"Wind-Schmied","rar":0,"fx":"Jeder Treffer: +5 Chips. Wächst um +2 nach jedem Dreh, in dem Shuriken trifft (ohne Grenze).","lock":"ch1","flag":"","price":6,"combo":"g055","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":5,"grow":2,"gif":"sym:grape","with":"g055","wx":2}}
+                   ,{"gen":1,"id":"g055","name":"Wind-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g054","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g054","wx":2}}
+                   ,{"gen":1,"id":"g056","name":"Wind-Onmyoji","rar":0,"fx":"Mindestens 2x Shuriken sichtbar: Dreh x1,5.","lock":"ch3","flag":"","price":6,"combo":"g057","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:grape>=2","op":"xspin","v":0.5,"with":"g057","wx":2}}
+                   ,{"gen":1,"id":"g057","name":"Wind-Söldner","rar":0,"fx":"+$1 nach jedem Dreh, in dem Shuriken trifft.","lock":"","flag":"","price":6,"combo":"g056","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:grape","op":"money","v":1,"with":"g056","wx":2}}
+                   ,{"gen":1,"id":"g058","name":"Wind-Wächter","rar":1,"fx":"Jeder Treffer: +2,4 Mult pro sichtbarem Shuriken.","lock":"ch2","flag":"","price":8,"combo":"g059","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2.4,"per":"count:grape","with":"g059","wx":2}}
+                   ,{"gen":1,"id":"g059","name":"Wind-Klingentänzer","rar":1,"fx":"Ab 2 Treffern: Dreh +x0,13 pro Treffer.","lock":"ch2","flag":"","price":8,"combo":"g058","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.13,"per":"nwins","with":"g058","wx":2}}
+                   ,{"gen":1,"id":"g060","name":"Wind-Kampfmagier","rar":1,"fx":"Shuriken-Treffer: +x0,4 Mult pro Feld im Treffer.","lock":"ch2","flag":"","price":8,"combo":"g061","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape","op":"xmult","v":0.4,"per":"n","with":"g061","wx":2}}
+                   ,{"gen":1,"id":"g061","name":"Wind-Faustkämpfer","rar":2,"fx":"Shuriken-Treffer: +21 Chips pro Abschnitt.","lock":"ch8","flag":"","price":10,"combo":"g060","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:grape","op":"chips","v":21,"per":"ante","with":"g060","wx":2}}
+                   ,{"gen":1,"id":"g062","name":"Wind-Bogenschütze","rar":1,"fx":"Letzter Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g063","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.96,"with":"g063","wx":2}}
+                   ,{"gen":1,"id":"g063","name":"Wind-Rebell","rar":3,"fx":"Jeder Treffer: +8 Mult. Wächst um +2,1 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch8","flag":"","price":13,"combo":"g062","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":8,"grow":2.1,"gif":"nohit","with":"g062","wx":2}}
+                   ,{"gen":1,"id":"g064","name":"Schatten-Ronin","rar":1,"fx":"Oni, der Dämon-Treffer: +130 Chips.","lock":"ch2","flag":"","price":8,"combo":"g065","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond","op":"chips","v":130,"with":"g065","wx":2}}
+                   ,{"gen":1,"id":"g065","name":"Schatten-Ninja","rar":0,"fx":"Oni, der Dämon-Treffer: +11 Mult.","lock":"","flag":"","price":6,"combo":"g064","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond","op":"mult","v":11,"with":"g064","wx":2}}
+                   ,{"gen":1,"id":"g066","name":"Schatten-Mönch","rar":1,"fx":"Jeder Treffer: +23 Chips pro sichtbarem Oni, der Dämon.","lock":"ch2","flag":"","price":8,"combo":"g067","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":23,"per":"count:diamond","with":"g067","wx":2}}
+                   ,{"gen":1,"id":"g067","name":"Schatten-Samurai","rar":0,"fx":"Oni, der Dämon-Drilling: x2,8 Mult.","lock":"ch2","flag":"","price":6,"combo":"g066","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond&kind:triple","op":"xmult","v":1.8,"with":"g066","wx":2}}
+                   ,{"gen":1,"id":"g068","name":"Schatten-Shinobi","rar":0,"fx":"Oni, der Dämon-Paar: +13 Mult.","lock":"ch3","flag":"","price":6,"combo":"g069","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond&kind:pair","op":"mult","v":13,"with":"g069","wx":2}}
+                   ,{"gen":1,"id":"g069","name":"Schatten-Kunoichi","rar":1,"fx":"Diagonale: x1,4 Mult.","lock":"ch2","flag":"","price":8,"combo":"g068","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"diag","op":"xmult","v":0.4,"with":"g068","wx":2}}
+                   ,{"gen":1,"id":"g070","name":"Schatten-Schmied","rar":0,"fx":"Jeder Treffer: +9 Chips. Wächst um +4 nach jedem Dreh, in dem Oni, der Dämon trifft (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g071","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":9,"grow":4,"gif":"sym:diamond","with":"g071","wx":2}}
+                   ,{"gen":1,"id":"g071","name":"Schatten-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g070","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g070","wx":2}}
+                   ,{"gen":1,"id":"g072","name":"Schatten-Onmyoji","rar":0,"fx":"Mindestens 2x Oni, der Dämon sichtbar: Dreh x1,5.","lock":"ch1","flag":"","price":6,"combo":"g073","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:diamond>=2","op":"xspin","v":0.5,"with":"g073","wx":2}}
+                   ,{"gen":1,"id":"g073","name":"Schatten-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Oni, der Dämon trifft.","lock":"ch4","flag":"","price":10,"combo":"g072","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:diamond","op":"money","v":2,"with":"g072","wx":2}}
+                   ,{"gen":1,"id":"g074","name":"Schatten-Wächter","rar":0,"fx":"Jeder Treffer: +2,7 Mult pro sichtbarem Oni, der Dämon.","lock":"ch3","flag":"","price":6,"combo":"g075","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2.7,"per":"count:diamond","with":"g075","wx":2}}
+                   ,{"gen":1,"id":"g075","name":"Schatten-Klingentänzer","rar":2,"fx":"Ab 2 Treffern: Dreh +x0,21 pro Treffer.","lock":"ch2","flag":"","price":10,"combo":"g074","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.21,"per":"nwins","with":"g074","wx":2}}
+                   ,{"gen":1,"id":"g076","name":"Schatten-Kampfmagier","rar":3,"fx":"Oni, der Dämon-Treffer: +x1,89 Mult pro Feld im Treffer.","lock":"ch8","flag":"","price":13,"combo":"g077","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond","op":"xmult","v":1.89,"per":"n","with":"g077","wx":2}}
+                   ,{"gen":1,"id":"g077","name":"Schatten-Faustkämpfer","rar":1,"fx":"Oni, der Dämon-Treffer: +23 Chips pro Abschnitt.","lock":"ch2","flag":"","price":8,"combo":"g076","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:diamond","op":"chips","v":23,"per":"ante","with":"g076","wx":2}}
+                   ,{"gen":1,"id":"g078","name":"Schatten-Bogenschütze","rar":1,"fx":"Erster Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g079","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":0.96,"with":"g079","wx":2}}
+                   ,{"gen":1,"id":"g079","name":"Schatten-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":6,"combo":"g078","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g078","wx":2}}
+                   ,{"gen":1,"id":"g080","name":"Licht-Ronin","rar":1,"fx":"Aura-Meister-Treffer: +130 Chips.","lock":"ch2","flag":"","price":8,"combo":"g081","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star","op":"chips","v":130,"with":"g081","wx":2}}
+                   ,{"gen":1,"id":"g081","name":"Licht-Ninja","rar":1,"fx":"Aura-Meister-Treffer: +17 Mult.","lock":"ch2","flag":"","price":8,"combo":"g080","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star","op":"mult","v":17,"with":"g080","wx":2}}
+                   ,{"gen":1,"id":"g082","name":"Licht-Mönch","rar":0,"fx":"Jeder Treffer: +14 Chips pro sichtbarem Aura-Meister.","lock":"","flag":"","price":6,"combo":"g083","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":14,"per":"count:star","with":"g083","wx":2}}
+                   ,{"gen":1,"id":"g083","name":"Licht-Samurai","rar":0,"fx":"Aura-Meister-Drilling: x2,8 Mult.","lock":"","flag":"","price":6,"combo":"g082","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star&kind:triple","op":"xmult","v":1.8,"with":"g082","wx":2}}
+                   ,{"gen":1,"id":"g084","name":"Licht-Shinobi","rar":0,"fx":"Aura-Meister-Paar: +13 Mult.","lock":"ch1","flag":"","price":6,"combo":"g085","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star&kind:pair","op":"mult","v":13,"with":"g085","wx":2}}
+                   ,{"gen":1,"id":"g085","name":"Licht-Kunoichi","rar":1,"fx":"Linie durch die Mitte: x1,4 Mult.","lock":"ch2","flag":"","price":8,"combo":"g084","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"midrow","op":"xmult","v":0.4,"with":"g084","wx":2}}
+                   ,{"gen":1,"id":"g086","name":"Licht-Schmied","rar":1,"fx":"Jeder Treffer: +14 Chips. Wächst um +6 nach jedem Dreh, in dem Aura-Meister trifft (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g087","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":14,"grow":6,"gif":"sym:star","with":"g087","wx":2}}
+                   ,{"gen":1,"id":"g087","name":"Licht-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g086","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g086","wx":2}}
+                   ,{"gen":1,"id":"g088","name":"Licht-Onmyoji","rar":2,"fx":"Mindestens 2x Aura-Meister sichtbar: Dreh x2,3.","lock":"ch5","flag":"","price":10,"combo":"g089","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:star>=2","op":"xspin","v":1.3,"with":"g089","wx":2}}
+                   ,{"gen":1,"id":"g089","name":"Licht-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Aura-Meister trifft.","lock":"ch4","flag":"","price":10,"combo":"g088","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:star","op":"money","v":2,"with":"g088","wx":2}}
+                   ,{"gen":1,"id":"g090","name":"Licht-Wächter","rar":0,"fx":"Jeder Treffer: +2,7 Mult pro sichtbarem Aura-Meister.","lock":"ch1","flag":"","price":6,"combo":"g091","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2.7,"per":"count:star","with":"g091","wx":2}}
+                   ,{"gen":1,"id":"g091","name":"Licht-Klingentänzer","rar":1,"fx":"Ab 2 Treffern: Dreh +x0,13 pro Treffer.","lock":"ch2","flag":"","price":8,"combo":"g090","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.13,"per":"nwins","with":"g090","wx":2}}
+                   ,{"gen":1,"id":"g092","name":"Licht-Kampfmagier","rar":0,"fx":"Aura-Meister-Treffer: +x0,45 Mult pro Feld im Treffer.","lock":"ch3","flag":"","price":6,"combo":"g093","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star","op":"xmult","v":0.45,"per":"n","with":"g093","wx":2}}
+                   ,{"gen":1,"id":"g093","name":"Licht-Faustkämpfer","rar":0,"fx":"Aura-Meister-Treffer: +14 Chips pro Abschnitt.","lock":"","flag":"","price":6,"combo":"g092","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:star","op":"chips","v":14,"per":"ante","with":"g092","wx":2}}
+                   ,{"gen":1,"id":"g094","name":"Licht-Bogenschütze","rar":2,"fx":"Letzter Dreh eines Blinds: x2,56.","lock":"ch7","flag":"","price":10,"combo":"g095","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":1.56,"with":"g095","wx":2}}
+                   ,{"gen":1,"id":"g095","name":"Licht-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g094","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g094","wx":2}}
+                   ,{"gen":1,"id":"g096","name":"Gift-Ronin","rar":0,"fx":"Giftnebel-Treffer: +58 Chips.","lock":"ch1","flag":"","price":6,"combo":"g097","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover","op":"chips","v":58,"with":"g097","wx":2}}
+                   ,{"gen":1,"id":"g097","name":"Gift-Ninja","rar":1,"fx":"Giftnebel-Treffer: +12 Mult.","lock":"ch2","flag":"","price":8,"combo":"g096","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover","op":"mult","v":12,"with":"g096","wx":2}}
+                   ,{"gen":1,"id":"g098","name":"Gift-Mönch","rar":1,"fx":"Jeder Treffer: +17 Chips pro sichtbarem Giftnebel.","lock":"ch2","flag":"","price":8,"combo":"g099","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":17,"per":"count:clover","with":"g099","wx":2}}
+                   ,{"gen":1,"id":"g099","name":"Gift-Samurai","rar":1,"fx":"Giftnebel-Drilling: x3,08 Mult.","lock":"ch2","flag":"","price":8,"combo":"g098","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover&kind:triple","op":"xmult","v":2.08,"with":"g098","wx":2}}
+                   ,{"gen":1,"id":"g100","name":"Gift-Shinobi","rar":0,"fx":"Giftnebel-Paar: +9 Mult.","lock":"","flag":"","price":6,"combo":"g101","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover&kind:pair","op":"mult","v":9,"with":"g101","wx":2}}
+                   ,{"gen":1,"id":"g101","name":"Gift-Kunoichi","rar":0,"fx":"Waagrechte Linie: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g100","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.25,"with":"g100","wx":2}}
+                   ,{"gen":1,"id":"g102","name":"Gift-Schmied","rar":3,"fx":"Jeder Treffer: +27 Chips. Wächst um +11 nach jedem Dreh, in dem Giftnebel trifft (ohne Grenze).","lock":"ch8","flag":"","price":13,"combo":"g103","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":27,"grow":11,"gif":"sym:clover","with":"g103","wx":2}}
+                   ,{"gen":1,"id":"g103","name":"Gift-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":6,"combo":"g102","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g102","wx":2}}
+                   ,{"gen":1,"id":"g104","name":"Gift-Onmyoji","rar":1,"fx":"Mindestens 2x Giftnebel sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g105","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:clover>=2","op":"xspin","v":0.8,"with":"g105","wx":2}}
+                   ,{"gen":1,"id":"g105","name":"Gift-Söldner","rar":1,"fx":"+$1 nach jedem Dreh, in dem Giftnebel trifft.","lock":"ch2","flag":"","price":8,"combo":"g104","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:clover","op":"money","v":1,"with":"g104","wx":2}}
+                   ,{"gen":1,"id":"g106","name":"Gift-Wächter","rar":3,"fx":"Jeder Treffer: +8,2 Mult pro sichtbarem Giftnebel.","lock":"ch8","flag":"","price":13,"combo":"g107","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":8.2,"per":"count:clover","with":"g107","wx":2}}
+                   ,{"gen":1,"id":"g107","name":"Gift-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"","flag":"","price":6,"combo":"g106","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g106","wx":2}}
+                   ,{"gen":1,"id":"g108","name":"Gift-Kampfmagier","rar":0,"fx":"Giftnebel-Treffer: +x0,32 Mult pro Feld im Treffer.","lock":"ch1","flag":"","price":6,"combo":"g109","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover","op":"xmult","v":0.32,"per":"n","with":"g109","wx":2}}
+                   ,{"gen":1,"id":"g109","name":"Gift-Faustkämpfer","rar":0,"fx":"Giftnebel-Treffer: +10 Chips pro Abschnitt.","lock":"ch2","flag":"","price":6,"combo":"g108","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:clover","op":"chips","v":10,"per":"ante","with":"g108","wx":2}}
+                   ,{"gen":1,"id":"g110","name":"Gift-Bogenschütze","rar":2,"fx":"Erster Dreh eines Blinds: x2,56.","lock":"ch7","flag":"","price":10,"combo":"g111","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":1.56,"with":"g111","wx":2}}
+                   ,{"gen":1,"id":"g111","name":"Gift-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g110","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g110","wx":2}}
+                   ,{"gen":1,"id":"g112","name":"Stahl-Ronin","rar":1,"fx":"Ren, der Samurai-Treffer: +130 Chips.","lock":"ch2","flag":"","price":8,"combo":"g113","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven","op":"chips","v":130,"with":"g113","wx":2}}
+                   ,{"gen":1,"id":"g113","name":"Stahl-Ninja","rar":2,"fx":"Ren, der Samurai-Treffer: +28 Mult.","lock":"ch4","flag":"","price":10,"combo":"g112","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven","op":"mult","v":28,"with":"g112","wx":2}}
+                   ,{"gen":1,"id":"g114","name":"Stahl-Mönch","rar":0,"fx":"Jeder Treffer: +14 Chips pro sichtbarem Ren, der Samurai.","lock":"ch1","flag":"","price":6,"combo":"g115","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":14,"per":"count:seven","with":"g115","wx":2}}
+                   ,{"gen":1,"id":"g115","name":"Stahl-Samurai","rar":1,"fx":"Ren, der Samurai-Drilling: x3,88 Mult.","lock":"ch2","flag":"","price":8,"combo":"g114","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven&kind:triple","op":"xmult","v":2.88,"with":"g114","wx":2}}
+                   ,{"gen":1,"id":"g116","name":"Stahl-Shinobi","rar":3,"fx":"Ren, der Samurai-Paar: +53 Mult.","lock":"ch8","flag":"","price":13,"combo":"g117","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven&kind:pair","op":"mult","v":53,"with":"g117","wx":2}}
+                   ,{"gen":1,"id":"g117","name":"Stahl-Kunoichi","rar":2,"fx":"Diagonale: x1,65 Mult.","lock":"ch8","flag":"","price":10,"combo":"g116","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"diag","op":"xmult","v":0.65,"with":"g116","wx":2}}
+                   ,{"gen":1,"id":"g118","name":"Stahl-Schmied","rar":2,"fx":"Jeder Treffer: +23 Chips. Wächst um +9 nach jedem Dreh, in dem Ren, der Samurai trifft (ohne Grenze).","lock":"ch7","flag":"","price":10,"combo":"g119","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":23,"grow":9,"gif":"sym:seven","with":"g119","wx":2}}
+                   ,{"gen":1,"id":"g119","name":"Stahl-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g118","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g118","wx":2}}
+                   ,{"gen":1,"id":"g120","name":"Stahl-Onmyoji","rar":1,"fx":"Mindestens 2x Ren, der Samurai sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g121","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:seven>=2","op":"xspin","v":0.8,"with":"g121","wx":2}}
+                   ,{"gen":1,"id":"g121","name":"Stahl-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Ren, der Samurai trifft.","lock":"ch4","flag":"","price":10,"combo":"g120","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:seven","op":"money","v":2,"with":"g120","wx":2}}
+                   ,{"gen":1,"id":"g122","name":"Stahl-Wächter","rar":2,"fx":"Jeder Treffer: +7 Mult pro sichtbarem Ren, der Samurai.","lock":"ch3","flag":"","price":10,"combo":"g123","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":7,"per":"count:seven","with":"g123","wx":2}}
+                   ,{"gen":1,"id":"g123","name":"Stahl-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"","flag":"","price":6,"combo":"g122","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g122","wx":2}}
+                   ,{"gen":1,"id":"g124","name":"Stahl-Kampfmagier","rar":2,"fx":"Ren, der Samurai-Treffer: +x1,17 Mult pro Feld im Treffer.","lock":"e5","flag":"","price":10,"combo":"g125","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven","op":"xmult","v":1.17,"per":"n","with":"g125","wx":2}}
+                   ,{"gen":1,"id":"g125","name":"Stahl-Faustkämpfer","rar":1,"fx":"Ren, der Samurai-Treffer: +23 Chips pro Abschnitt.","lock":"ch2","flag":"","price":8,"combo":"g124","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:seven","op":"chips","v":23,"per":"ante","with":"g124","wx":2}}
+                   ,{"gen":1,"id":"g126","name":"Stahl-Bogenschütze","rar":0,"fx":"Letzter Dreh eines Blinds: x1,6.","lock":"ch1","flag":"","price":6,"combo":"g127","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.6,"with":"g127","wx":2}}
+                   ,{"gen":1,"id":"g127","name":"Stahl-Rebell","rar":2,"fx":"Jeder Treffer: +5 Mult. Wächst um +1,3 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g126","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":5,"grow":1.3,"gif":"nohit","with":"g126","wx":2}}
+                   ,{"gen":1,"id":"g128","name":"Drachen-Ronin","rar":1,"fx":"Drachenkopf-Treffer: +72 Chips.","lock":"ch2","flag":"","price":8,"combo":"g129","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon","op":"chips","v":72,"with":"g129","wx":2}}
+                   ,{"gen":1,"id":"g129","name":"Drachen-Ninja","rar":1,"fx":"Drachenkopf-Treffer: +10 Mult.","lock":"ch2","flag":"","price":8,"combo":"g128","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon","op":"mult","v":10,"with":"g128","wx":2}}
+                   ,{"gen":1,"id":"g130","name":"Drachen-Mönch","rar":0,"fx":"Jeder Treffer: +8 Chips pro sichtbarem Drachenkopf.","lock":"","flag":"","price":6,"combo":"g131","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":8,"per":"count:melon","with":"g131","wx":2}}
+                   ,{"gen":1,"id":"g131","name":"Drachen-Samurai","rar":1,"fx":"Drachenkopf-Drilling: x2,6 Mult.","lock":"ch2","flag":"","price":8,"combo":"g130","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon&kind:triple","op":"xmult","v":1.6,"with":"g130","wx":2}}
+                   ,{"gen":1,"id":"g132","name":"Drachen-Shinobi","rar":1,"fx":"Drachenkopf-Drilling: +11 Mult.","lock":"ch2","flag":"","price":8,"combo":"g133","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon&kind:triple","op":"mult","v":11,"with":"g133","wx":2}}
+                   ,{"gen":1,"id":"g133","name":"Drachen-Kunoichi","rar":0,"fx":"Linie durch die Mitte: x1,25 Mult.","lock":"ch2","flag":"","price":6,"combo":"g132","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"midrow","op":"xmult","v":0.25,"with":"g132","wx":2}}
+                   ,{"gen":1,"id":"g134","name":"Drachen-Schmied","rar":2,"fx":"Jeder Treffer: +13 Chips. Wächst um +5 nach jedem Dreh, in dem Drachenkopf trifft (ohne Grenze).","lock":"ch7","flag":"","price":10,"combo":"g135","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":13,"grow":5,"gif":"sym:melon","with":"g135","wx":2}}
+                   ,{"gen":1,"id":"g135","name":"Drachen-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g134","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g134","wx":2}}
+                   ,{"gen":1,"id":"g136","name":"Drachen-Onmyoji","rar":0,"fx":"Mindestens 2x Drachenkopf sichtbar: Dreh x1,5.","lock":"","flag":"","price":6,"combo":"g137","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:melon>=2","op":"xspin","v":0.5,"with":"g137","wx":2}}
+                   ,{"gen":1,"id":"g137","name":"Drachen-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Drachenkopf trifft.","lock":"ch4","flag":"","price":10,"combo":"g136","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:melon","op":"money","v":2,"with":"g136","wx":2}}
+                   ,{"gen":1,"id":"g138","name":"Drachen-Wächter","rar":0,"fx":"Jeder Treffer: +1,5 Mult pro sichtbarem Drachenkopf.","lock":"ch1","flag":"","price":6,"combo":"g139","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":1.5,"per":"count:melon","with":"g139","wx":2}}
+                   ,{"gen":1,"id":"g139","name":"Drachen-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"ch2","flag":"","price":6,"combo":"g138","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g138","wx":2}}
+                   ,{"gen":1,"id":"g140","name":"Drachen-Kampfmagier","rar":2,"fx":"Drachenkopf-Treffer: +x0,65 Mult pro Feld im Treffer.","lock":"e5","flag":"","price":10,"combo":"g141","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon","op":"xmult","v":0.65,"per":"n","with":"g141","wx":2}}
+                   ,{"gen":1,"id":"g141","name":"Drachen-Faustkämpfer","rar":2,"fx":"Drachenkopf-Treffer: +21 Chips pro Abschnitt.","lock":"ch8","flag":"","price":10,"combo":"g140","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:melon","op":"chips","v":21,"per":"ante","with":"g140","wx":2}}
+                   ,{"gen":1,"id":"g142","name":"Drachen-Bogenschütze","rar":3,"fx":"Erster Dreh eines Blinds: x3,52.","lock":"ch8","flag":"","price":13,"combo":"g143","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":2.52,"with":"g143","wx":2}}
+                   ,{"gen":1,"id":"g143","name":"Drachen-Rebell","rar":2,"fx":"Jeder Treffer: +5 Mult. Wächst um +1,3 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g142","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":5,"grow":1.3,"gif":"nohit","with":"g142","wx":2}}
+                   ,{"gen":1,"id":"g144","name":"Kristall-Ronin","rar":3,"fx":"Kristall-Treffer: +246 Chips.","lock":"ch8","flag":"","price":13,"combo":"g145","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin","op":"chips","v":246,"with":"g145","wx":2}}
+                   ,{"gen":1,"id":"g145","name":"Kristall-Ninja","rar":2,"fx":"Kristall-Treffer: +20 Mult.","lock":"ch4","flag":"","price":10,"combo":"g144","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin","op":"mult","v":20,"with":"g144","wx":2}}
+                   ,{"gen":1,"id":"g146","name":"Kristall-Mönch","rar":0,"fx":"Jeder Treffer: +10 Chips pro sichtbarem Kristall.","lock":"ch3","flag":"","price":6,"combo":"g147","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":10,"per":"count:coin","with":"g147","wx":2}}
+                   ,{"gen":1,"id":"g147","name":"Kristall-Samurai","rar":3,"fx":"Kristall-Drilling: x6,46 Mult.","lock":"ch8","flag":"","price":13,"combo":"g146","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin&kind:triple","op":"xmult","v":5.46,"with":"g146","wx":2}}
+                   ,{"gen":1,"id":"g148","name":"Kristall-Shinobi","rar":0,"fx":"Kristall-Paar: +9 Mult.","lock":"","flag":"","price":6,"combo":"g149","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin&kind:pair","op":"mult","v":9,"with":"g149","wx":2}}
+                   ,{"gen":1,"id":"g149","name":"Kristall-Kunoichi","rar":0,"fx":"Waagrechte Linie: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g148","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.25,"with":"g148","wx":2}}
+                   ,{"gen":1,"id":"g150","name":"Kristall-Schmied","rar":0,"fx":"Jeder Treffer: +6 Chips. Wächst um +3 nach jedem Dreh, in dem Kristall trifft (ohne Grenze).","lock":"ch1","flag":"","price":6,"combo":"g151","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":6,"grow":3,"gif":"sym:coin","with":"g151","wx":2}}
+                   ,{"gen":1,"id":"g151","name":"Kristall-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g150","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g150","wx":2}}
+                   ,{"gen":1,"id":"g152","name":"Kristall-Onmyoji","rar":0,"fx":"Mindestens 2x Kristall sichtbar: Dreh x1,5.","lock":"ch3","flag":"","price":6,"combo":"g153","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:coin>=2","op":"xspin","v":0.5,"with":"g153","wx":2}}
+                   ,{"gen":1,"id":"g153","name":"Kristall-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Kristall trifft.","lock":"ch4","flag":"","price":10,"combo":"g152","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:coin","op":"money","v":2,"with":"g152","wx":2}}
+                   ,{"gen":1,"id":"g154","name":"Kristall-Wächter","rar":0,"fx":"Jeder Treffer: +2 Mult pro sichtbarem Kristall.","lock":"","flag":"","price":6,"combo":"g155","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2,"per":"count:coin","with":"g155","wx":2}}
+                   ,{"gen":1,"id":"g155","name":"Kristall-Klingentänzer","rar":3,"fx":"Ab 2 Treffern: Dreh +x0,34 pro Treffer.","lock":"ch8","flag":"","price":13,"combo":"g154","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.34,"per":"nwins","with":"g154","wx":2}}
+                   ,{"gen":1,"id":"g156","name":"Kristall-Kampfmagier","rar":1,"fx":"Kristall-Treffer: +x0,52 Mult pro Feld im Treffer.","lock":"ch2","flag":"","price":8,"combo":"g157","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin","op":"xmult","v":0.52,"per":"n","with":"g157","wx":2}}
+                   ,{"gen":1,"id":"g157","name":"Kristall-Faustkämpfer","rar":0,"fx":"Kristall-Treffer: +10 Chips pro Abschnitt.","lock":"ch2","flag":"","price":6,"combo":"g156","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:coin","op":"chips","v":10,"per":"ante","with":"g156","wx":2}}
+                   ,{"gen":1,"id":"g158","name":"Kristall-Bogenschütze","rar":2,"fx":"Letzter Dreh eines Blinds: x2,56.","lock":"ch7","flag":"","price":10,"combo":"g159","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":1.56,"with":"g159","wx":2}}
+                   ,{"gen":1,"id":"g159","name":"Kristall-Rebell","rar":2,"fx":"Jeder Treffer: +5 Mult. Wächst um +1,3 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g158","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":5,"grow":1.3,"gif":"nohit","with":"g158","wx":2}}
+                   ,{"gen":1,"id":"g160","name":"Mond-Ronin","rar":0,"fx":"Mira, die Magierin-Treffer: +81 Chips.","lock":"","flag":"","price":6,"combo":"g161","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira","op":"chips","v":81,"with":"g161","wx":2}}
+                   ,{"gen":1,"id":"g161","name":"Mond-Ninja","rar":3,"fx":"Mira, die Magierin-Treffer: +45 Mult.","lock":"ch8","flag":"","price":13,"combo":"g160","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira","op":"mult","v":45,"with":"g160","wx":2}}
+                   ,{"gen":1,"id":"g162","name":"Mond-Mönch","rar":1,"fx":"Jeder Treffer: +23 Chips pro sichtbarem Mira, die Magierin.","lock":"ch2","flag":"","price":8,"combo":"g163","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":23,"per":"count:mira","with":"g163","wx":2}}
+                   ,{"gen":1,"id":"g163","name":"Mond-Samurai","rar":0,"fx":"Mira, die Magierin-Drilling: x2,8 Mult.","lock":"ch2","flag":"","price":6,"combo":"g162","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira&kind:triple","op":"xmult","v":1.8,"with":"g162","wx":2}}
+                   ,{"gen":1,"id":"g164","name":"Mond-Shinobi","rar":0,"fx":"Mira, die Magierin-Paar: +13 Mult.","lock":"ch3","flag":"","price":6,"combo":"g165","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira&kind:pair","op":"mult","v":13,"with":"g165","wx":2}}
+                   ,{"gen":1,"id":"g165","name":"Mond-Kunoichi","rar":0,"fx":"Diagonale: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g164","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"diag","op":"xmult","v":0.25,"with":"g164","wx":2}}
+                   ,{"gen":1,"id":"g166","name":"Mond-Schmied","rar":0,"fx":"Jeder Treffer: +9 Chips. Wächst um +4 nach jedem Dreh, in dem Mira, die Magierin trifft (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g167","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":9,"grow":4,"gif":"sym:mira","with":"g167","wx":2}}
+                   ,{"gen":1,"id":"g167","name":"Mond-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g166","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g166","wx":2}}
+                   ,{"gen":1,"id":"g168","name":"Mond-Onmyoji","rar":1,"fx":"Mindestens 2x Mira, die Magierin sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g169","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:mira>=2","op":"xspin","v":0.8,"with":"g169","wx":2}}
+                   ,{"gen":1,"id":"g169","name":"Mond-Söldner","rar":0,"fx":"+$1 nach jedem Dreh, in dem Mira, die Magierin trifft.","lock":"ch2","flag":"","price":6,"combo":"g168","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:mira","op":"money","v":1,"with":"g168","wx":2}}
+                   ,{"gen":1,"id":"g170","name":"Mond-Wächter","rar":2,"fx":"Jeder Treffer: +7 Mult pro sichtbarem Mira, die Magierin.","lock":"ch3","flag":"","price":10,"combo":"g171","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":7,"per":"count:mira","with":"g171","wx":2}}
+                   ,{"gen":1,"id":"g171","name":"Mond-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"","flag":"","price":6,"combo":"g170","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g170","wx":2}}
+                   ,{"gen":1,"id":"g172","name":"Mond-Kampfmagier","rar":0,"fx":"Mira, die Magierin-Treffer: +x0,45 Mult pro Feld im Treffer.","lock":"","flag":"","price":6,"combo":"g173","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira","op":"xmult","v":0.45,"per":"n","with":"g173","wx":2}}
+                   ,{"gen":1,"id":"g173","name":"Mond-Faustkämpfer","rar":3,"fx":"Mira, die Magierin-Treffer: +60 Chips pro Abschnitt.","lock":"ch8","flag":"","price":13,"combo":"g172","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:mira","op":"chips","v":60,"per":"ante","with":"g172","wx":2}}
+                   ,{"gen":1,"id":"g174","name":"Mond-Bogenschütze","rar":1,"fx":"Erster Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g175","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":0.96,"with":"g175","wx":2}}
+                   ,{"gen":1,"id":"g175","name":"Mond-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":6,"combo":"g174","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g174","wx":2}}
+                   ,{"gen":1,"id":"g176","name":"Sonnen-Ronin","rar":0,"fx":"Ryujin, der Legendäre-Treffer: +112 Chips.","lock":"ch3","flag":"","price":6,"combo":"g177","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown","op":"chips","v":112,"with":"g177","wx":2}}
+                   ,{"gen":1,"id":"g177","name":"Sonnen-Ninja","rar":0,"fx":"Ryujin, der Legendäre-Treffer: +15 Mult.","lock":"","flag":"","price":6,"combo":"g176","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown","op":"mult","v":15,"with":"g176","wx":2}}
+                   ,{"gen":1,"id":"g178","name":"Sonnen-Mönch","rar":1,"fx":"Jeder Treffer: +32 Chips pro sichtbarem Ryujin, der Legendäre.","lock":"ch2","flag":"","price":8,"combo":"g179","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":32,"per":"count:crown","with":"g179","wx":2}}
+                   ,{"gen":1,"id":"g179","name":"Sonnen-Samurai","rar":0,"fx":"Ryujin, der Legendäre-Drilling: x3,5 Mult.","lock":"","flag":"","price":6,"combo":"g178","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown&kind:triple","op":"xmult","v":2.5,"with":"g178","wx":2}}
+                   ,{"gen":1,"id":"g180","name":"Sonnen-Shinobi","rar":0,"fx":"Ryujin, der Legendäre-Paar: +18 Mult.","lock":"ch1","flag":"","price":6,"combo":"g181","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown&kind:pair","op":"mult","v":18,"with":"g181","wx":2}}
+                   ,{"gen":1,"id":"g181","name":"Sonnen-Kunoichi","rar":1,"fx":"Linie durch die Mitte: x1,4 Mult.","lock":"ch2","flag":"","price":8,"combo":"g180","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"midrow","op":"xmult","v":0.4,"with":"g180","wx":2}}
+                   ,{"gen":1,"id":"g182","name":"Sonnen-Schmied","rar":1,"fx":"Jeder Treffer: +20 Chips. Wächst um +8 nach jedem Dreh, in dem Ryujin, der Legendäre trifft (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g183","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":20,"grow":8,"gif":"sym:crown","with":"g183","wx":2}}
+                   ,{"gen":1,"id":"g183","name":"Sonnen-Jäger","rar":1,"fx":"Treffer-Dreh x1,1. Wächst um x0,03 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g182","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.032,"gif":"anytriple","with":"g182","wx":2}}
+                   ,{"gen":1,"id":"g184","name":"Sonnen-Onmyoji","rar":0,"fx":"Mindestens 2x Ryujin, der Legendäre sichtbar: Dreh x1,5.","lock":"","flag":"","price":6,"combo":"g185","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:crown>=2","op":"xspin","v":0.5,"with":"g185","wx":2}}
+                   ,{"gen":1,"id":"g185","name":"Sonnen-Söldner","rar":1,"fx":"+$1 nach jedem Dreh, in dem Ryujin, der Legendäre trifft.","lock":"ch2","flag":"","price":8,"combo":"g184","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:crown","op":"money","v":1,"with":"g184","wx":2}}
+                   ,{"gen":1,"id":"g186","name":"Sonnen-Wächter","rar":0,"fx":"Jeder Treffer: +3,8 Mult pro sichtbarem Ryujin, der Legendäre.","lock":"ch1","flag":"","price":6,"combo":"g187","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":3.8,"per":"count:crown","with":"g187","wx":2}}
+                   ,{"gen":1,"id":"g187","name":"Sonnen-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"ch2","flag":"","price":6,"combo":"g186","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g186","wx":2}}
+                   ,{"gen":1,"id":"g188","name":"Sonnen-Kampfmagier","rar":0,"fx":"Ryujin, der Legendäre-Treffer: +x0,62 Mult pro Feld im Treffer.","lock":"ch3","flag":"","price":6,"combo":"g189","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown","op":"xmult","v":0.62,"per":"n","with":"g189","wx":2}}
+                   ,{"gen":1,"id":"g189","name":"Sonnen-Faustkämpfer","rar":1,"fx":"Ryujin, der Legendäre-Treffer: +32 Chips pro Abschnitt.","lock":"ch2","flag":"","price":8,"combo":"g188","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:crown","op":"chips","v":32,"per":"ante","with":"g188","wx":2}}
+                   ,{"gen":1,"id":"g190","name":"Sonnen-Bogenschütze","rar":1,"fx":"Letzter Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g191","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.96,"with":"g191","wx":2}}
+                   ,{"gen":1,"id":"g191","name":"Sonnen-Rebell","rar":2,"fx":"Jeder Treffer: +5 Mult. Wächst um +1,3 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g190","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":5,"grow":1.3,"gif":"nohit","with":"g190","wx":2}}
+                   ,{"gen":1,"id":"g192","name":"Blut-Ronin","rar":1,"fx":"Hiro, der Feuerkämpfer-Treffer: +130 Chips.","lock":"ch2","flag":"","price":8,"combo":"g193","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro","op":"chips","v":130,"with":"g193","wx":2}}
+                   ,{"gen":1,"id":"g193","name":"Blut-Ninja","rar":1,"fx":"Hiro, der Feuerkämpfer-Treffer: +17 Mult.","lock":"ch2","flag":"","price":8,"combo":"g192","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro","op":"mult","v":17,"with":"g192","wx":2}}
+                   ,{"gen":1,"id":"g194","name":"Blut-Mönch","rar":0,"fx":"Jeder Treffer: +14 Chips pro sichtbarem Hiro, der Feuerkämpfer.","lock":"ch3","flag":"","price":6,"combo":"g195","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":14,"per":"count:hiro","with":"g195","wx":2}}
+                   ,{"gen":1,"id":"g195","name":"Blut-Samurai","rar":1,"fx":"Hiro, der Feuerkämpfer-Drilling: x3,88 Mult.","lock":"ch2","flag":"","price":8,"combo":"g194","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro&kind:triple","op":"xmult","v":2.88,"with":"g194","wx":2}}
+                   ,{"gen":1,"id":"g196","name":"Blut-Shinobi","rar":0,"fx":"Hiro, der Feuerkämpfer-Paar: +13 Mult.","lock":"","flag":"","price":6,"combo":"g197","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro&kind:pair","op":"mult","v":13,"with":"g197","wx":2}}
+                   ,{"gen":1,"id":"g197","name":"Blut-Kunoichi","rar":0,"fx":"Waagrechte Linie: x1,25 Mult.","lock":"","flag":"","price":6,"combo":"g196","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.25,"with":"g196","wx":2}}
+                   ,{"gen":1,"id":"g198","name":"Blut-Schmied","rar":2,"fx":"Jeder Treffer: +23 Chips. Wächst um +9 nach jedem Dreh, in dem Hiro, der Feuerkämpfer trifft (ohne Grenze).","lock":"ch7","flag":"","price":10,"combo":"g199","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":23,"grow":9,"gif":"sym:hiro","with":"g199","wx":2}}
+                   ,{"gen":1,"id":"g199","name":"Blut-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch2","flag":"","price":6,"combo":"g198","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g198","wx":2}}
+                   ,{"gen":1,"id":"g200","name":"Blut-Onmyoji","rar":2,"fx":"Mindestens 2x Hiro, der Feuerkämpfer sichtbar: Dreh x2,3.","lock":"ch5","flag":"","price":10,"combo":"g201","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:hiro>=2","op":"xspin","v":1.3,"with":"g201","wx":2}}
+                   ,{"gen":1,"id":"g201","name":"Blut-Söldner","rar":0,"fx":"+$1 nach jedem Dreh, in dem Hiro, der Feuerkämpfer trifft.","lock":"","flag":"","price":6,"combo":"g200","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:hiro","op":"money","v":1,"with":"g200","wx":2}}
+                   ,{"gen":1,"id":"g202","name":"Blut-Wächter","rar":2,"fx":"Jeder Treffer: +7 Mult pro sichtbarem Hiro, der Feuerkämpfer.","lock":"ch3","flag":"","price":10,"combo":"g203","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":7,"per":"count:hiro","with":"g203","wx":2}}
+                   ,{"gen":1,"id":"g203","name":"Blut-Klingentänzer","rar":1,"fx":"Ab 2 Treffern: Dreh +x0,13 pro Treffer.","lock":"ch2","flag":"","price":8,"combo":"g202","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.13,"per":"nwins","with":"g202","wx":2}}
+                   ,{"gen":1,"id":"g204","name":"Blut-Kampfmagier","rar":0,"fx":"Hiro, der Feuerkämpfer-Treffer: +x0,45 Mult pro Feld im Treffer.","lock":"ch1","flag":"","price":6,"combo":"g205","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro","op":"xmult","v":0.45,"per":"n","with":"g205","wx":2}}
+                   ,{"gen":1,"id":"g205","name":"Blut-Faustkämpfer","rar":3,"fx":"Hiro, der Feuerkämpfer-Treffer: +60 Chips pro Abschnitt.","lock":"ch8","flag":"","price":13,"combo":"g204","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:hiro","op":"chips","v":60,"per":"ante","with":"g204","wx":2}}
+                   ,{"gen":1,"id":"g206","name":"Blut-Bogenschütze","rar":1,"fx":"Erster Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g207","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":0.96,"with":"g207","wx":2}}
+                   ,{"gen":1,"id":"g207","name":"Blut-Rebell","rar":1,"fx":"Jeder Treffer: +3 Mult. Wächst um +0,8 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g206","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":3,"grow":0.8,"gif":"nohit","with":"g206","wx":2}}
+                   ,{"gen":1,"id":"g208","name":"Sturm-Ronin","rar":0,"fx":"Raiko, Blitz-Kämpfer-Treffer: +81 Chips.","lock":"","flag":"","price":6,"combo":"g209","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe","op":"chips","v":81,"with":"g209","wx":2}}
+                   ,{"gen":1,"id":"g209","name":"Sturm-Ninja","rar":3,"fx":"Raiko, Blitz-Kämpfer-Treffer: +45 Mult.","lock":"ch8","flag":"","price":13,"combo":"g208","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe","op":"mult","v":45,"with":"g208","wx":2}}
+                   ,{"gen":1,"id":"g210","name":"Sturm-Mönch","rar":2,"fx":"Jeder Treffer: +37 Chips pro sichtbarem Raiko, Blitz-Kämpfer.","lock":"ch3","flag":"","price":10,"combo":"g211","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":37,"per":"count:horseshoe","with":"g211","wx":2}}
+                   ,{"gen":1,"id":"g211","name":"Sturm-Samurai","rar":1,"fx":"Raiko, Blitz-Kämpfer-Drilling: x3,88 Mult.","lock":"ch2","flag":"","price":8,"combo":"g210","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe&kind:triple","op":"xmult","v":2.88,"with":"g210","wx":2}}
+                   ,{"gen":1,"id":"g212","name":"Sturm-Shinobi","rar":2,"fx":"Raiko, Blitz-Kämpfer-Paar: +33 Mult.","lock":"e5","flag":"","price":10,"combo":"g213","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe&kind:pair","op":"mult","v":33,"with":"g213","wx":2}}
+                   ,{"gen":1,"id":"g213","name":"Sturm-Kunoichi","rar":1,"fx":"Diagonale: x1,4 Mult.","lock":"ch2","flag":"","price":8,"combo":"g212","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"diag","op":"xmult","v":0.4,"with":"g212","wx":2}}
+                   ,{"gen":1,"id":"g214","name":"Sturm-Schmied","rar":1,"fx":"Jeder Treffer: +14 Chips. Wächst um +6 nach jedem Dreh, in dem Raiko, Blitz-Kämpfer trifft (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g215","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":14,"grow":6,"gif":"sym:horseshoe","with":"g215","wx":2}}
+                   ,{"gen":1,"id":"g215","name":"Sturm-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g214","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g214","wx":2}}
+                   ,{"gen":1,"id":"g216","name":"Sturm-Onmyoji","rar":1,"fx":"Mindestens 2x Raiko, Blitz-Kämpfer sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g217","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:horseshoe>=2","op":"xspin","v":0.8,"with":"g217","wx":2}}
+                   ,{"gen":1,"id":"g217","name":"Sturm-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Raiko, Blitz-Kämpfer trifft.","lock":"ch4","flag":"","price":10,"combo":"g216","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:horseshoe","op":"money","v":2,"with":"g216","wx":2}}
+                   ,{"gen":1,"id":"g218","name":"Sturm-Wächter","rar":2,"fx":"Jeder Treffer: +7 Mult pro sichtbarem Raiko, Blitz-Kämpfer.","lock":"ch3","flag":"","price":10,"combo":"g219","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":7,"per":"count:horseshoe","with":"g219","wx":2}}
+                   ,{"gen":1,"id":"g219","name":"Sturm-Klingentänzer","rar":0,"fx":"Ab 2 Treffern: Dreh +x0,08 pro Treffer.","lock":"","flag":"","price":6,"combo":"g218","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.08,"per":"nwins","with":"g218","wx":2}}
+                   ,{"gen":1,"id":"g220","name":"Sturm-Kampfmagier","rar":1,"fx":"Raiko, Blitz-Kämpfer-Treffer: +x0,72 Mult pro Feld im Treffer.","lock":"ch2","flag":"","price":8,"combo":"g221","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe","op":"xmult","v":0.72,"per":"n","with":"g221","wx":2}}
+                   ,{"gen":1,"id":"g221","name":"Sturm-Faustkämpfer","rar":0,"fx":"Raiko, Blitz-Kämpfer-Treffer: +14 Chips pro Abschnitt.","lock":"","flag":"","price":6,"combo":"g220","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:horseshoe","op":"chips","v":14,"per":"ante","with":"g220","wx":2}}
+                   ,{"gen":1,"id":"g222","name":"Sturm-Bogenschütze","rar":0,"fx":"Letzter Dreh eines Blinds: x1,6.","lock":"ch1","flag":"","price":6,"combo":"g223","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.6,"with":"g223","wx":2}}
+                   ,{"gen":1,"id":"g223","name":"Sturm-Rebell","rar":1,"fx":"Jeder Treffer: +3 Mult. Wächst um +0,8 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch2","flag":"","price":8,"combo":"g222","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":3,"grow":0.8,"gif":"nohit","with":"g222","wx":2}}
+                   ,{"gen":1,"id":"g224","name":"Geister-Ronin","rar":0,"fx":"Yuki, die Klingentänzerin-Treffer: +58 Chips.","lock":"ch3","flag":"","price":6,"combo":"g225","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki","op":"chips","v":58,"with":"g225","wx":2}}
+                   ,{"gen":1,"id":"g225","name":"Geister-Ninja","rar":0,"fx":"Yuki, die Klingentänzerin-Treffer: +8 Mult.","lock":"","flag":"","price":6,"combo":"g224","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki","op":"mult","v":8,"with":"g224","wx":2}}
+                   ,{"gen":1,"id":"g226","name":"Geister-Mönch","rar":0,"fx":"Jeder Treffer: +10 Chips pro sichtbarem Yuki, die Klingentänzerin.","lock":"","flag":"","price":6,"combo":"g227","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":10,"per":"count:yuki","with":"g227","wx":2}}
+                   ,{"gen":1,"id":"g227","name":"Geister-Samurai","rar":1,"fx":"Yuki, die Klingentänzerin-Drilling: x3,08 Mult.","lock":"ch2","flag":"","price":8,"combo":"g226","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki&kind:triple","op":"xmult","v":2.08,"with":"g226","wx":2}}
+                   ,{"gen":1,"id":"g228","name":"Geister-Shinobi","rar":2,"fx":"Yuki, die Klingentänzerin-Paar: +24 Mult.","lock":"e5","flag":"","price":10,"combo":"g229","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki&kind:pair","op":"mult","v":24,"with":"g229","wx":2}}
+                   ,{"gen":1,"id":"g229","name":"Geister-Kunoichi","rar":1,"fx":"Linie durch die Mitte: x1,4 Mult.","lock":"ch2","flag":"","price":8,"combo":"g228","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"midrow","op":"xmult","v":0.4,"with":"g228","wx":2}}
+                   ,{"gen":1,"id":"g230","name":"Geister-Schmied","rar":0,"fx":"Jeder Treffer: +6 Chips. Wächst um +3 nach jedem Dreh, in dem Yuki, die Klingentänzerin trifft (ohne Grenze).","lock":"ch3","flag":"","price":6,"combo":"g231","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":6,"grow":3,"gif":"sym:yuki","with":"g231","wx":2}}
+                   ,{"gen":1,"id":"g231","name":"Geister-Jäger","rar":0,"fx":"Treffer-Dreh x1,1. Wächst um x0,02 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g230","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.02,"gif":"anytriple","with":"g230","wx":2}}
+                   ,{"gen":1,"id":"g232","name":"Geister-Onmyoji","rar":1,"fx":"Mindestens 2x Yuki, die Klingentänzerin sichtbar: Dreh x1,8.","lock":"ch2","flag":"","price":8,"combo":"g233","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:yuki>=2","op":"xspin","v":0.8,"with":"g233","wx":2}}
+                   ,{"gen":1,"id":"g233","name":"Geister-Söldner","rar":2,"fx":"+$2 nach jedem Dreh, in dem Yuki, die Klingentänzerin trifft.","lock":"ch4","flag":"","price":10,"combo":"g232","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"sym:yuki","op":"money","v":2,"with":"g232","wx":2}}
+                   ,{"gen":1,"id":"g234","name":"Geister-Wächter","rar":0,"fx":"Jeder Treffer: +2 Mult pro sichtbarem Yuki, die Klingentänzerin.","lock":"ch1","flag":"","price":6,"combo":"g235","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2,"per":"count:yuki","with":"g235","wx":2}}
+                   ,{"gen":1,"id":"g235","name":"Geister-Klingentänzer","rar":2,"fx":"Ab 2 Treffern: Dreh +x0,21 pro Treffer.","lock":"ch2","flag":"","price":10,"combo":"g234","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.21,"per":"nwins","with":"g234","wx":2}}
+                   ,{"gen":1,"id":"g236","name":"Geister-Kampfmagier","rar":2,"fx":"Yuki, die Klingentänzerin-Treffer: +x0,85 Mult pro Feld im Treffer.","lock":"e5","flag":"","price":10,"combo":"g237","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki","op":"xmult","v":0.85,"per":"n","with":"g237","wx":2}}
+                   ,{"gen":1,"id":"g237","name":"Geister-Faustkämpfer","rar":0,"fx":"Yuki, die Klingentänzerin-Treffer: +10 Chips pro Abschnitt.","lock":"","flag":"","price":6,"combo":"g236","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"sym:yuki","op":"chips","v":10,"per":"ante","with":"g236","wx":2}}
+                   ,{"gen":1,"id":"g238","name":"Geister-Bogenschütze","rar":1,"fx":"Erster Dreh eines Blinds: x1,96.","lock":"ch2","flag":"","price":8,"combo":"g239","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"first&hit","op":"xspin","v":0.96,"with":"g239","wx":2}}
+                   ,{"gen":1,"id":"g239","name":"Geister-Rebell","rar":2,"fx":"Jeder Treffer: +5 Mult. Wächst um +1,3 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g238","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":5,"grow":1.3,"gif":"nohit","with":"g238","wx":2}}
+                   ,{"gen":1,"id":"g240","name":"Chaos-Ronin","rar":1,"fx":"Treffer mit Joker-Symbol: +94 Chips.","lock":"ch2","flag":"","price":8,"combo":"g241","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild","op":"chips","v":94,"with":"g241","wx":2}}
+                   ,{"gen":1,"id":"g241","name":"Chaos-Ninja","rar":2,"fx":"Treffer mit Joker-Symbol: +20 Mult.","lock":"ch4","flag":"","price":10,"combo":"g240","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild","op":"mult","v":20,"with":"g240","wx":2}}
+                   ,{"gen":1,"id":"g242","name":"Chaos-Mönch","rar":3,"fx":"Jeder Treffer: +44 Chips pro sichtbarem Manga-Joker.","lock":"ch8","flag":"","price":13,"combo":"g243","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"chips","v":44,"per":"count:wild","with":"g243","wx":2}}
+                   ,{"gen":1,"id":"g243","name":"Chaos-Samurai","rar":1,"fx":"Drilling mit Joker-Symbol: x3,08 Mult.","lock":"ch2","flag":"","price":8,"combo":"g242","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild&kind:triple","op":"xmult","v":2.08,"with":"g242","wx":2}}
+                   ,{"gen":1,"id":"g244","name":"Chaos-Shinobi","rar":1,"fx":"Paar mit Joker-Symbol: +15 Mult.","lock":"ch2","flag":"","price":8,"combo":"g245","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild&kind:pair","op":"mult","v":15,"with":"g245","wx":2}}
+                   ,{"gen":1,"id":"g245","name":"Chaos-Kunoichi","rar":2,"fx":"Waagrechte Linie: x1,65 Mult.","lock":"ch8","flag":"","price":10,"combo":"g244","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"horiz","op":"xmult","v":0.65,"with":"g244","wx":2}}
+                   ,{"gen":1,"id":"g246","name":"Chaos-Schmied","rar":3,"fx":"Jeder Treffer: +27 Chips. Wächst um +11 nach jedem Dreh mit Treffer (ohne Grenze).","lock":"ch8","flag":"","price":13,"combo":"g247","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"chips","v":27,"grow":11,"gif":"hit","with":"g247","wx":2}}
+                   ,{"gen":1,"id":"g247","name":"Chaos-Jäger","rar":2,"fx":"Treffer-Dreh x1,1. Wächst um x0,05 nach jedem Dreh mit Drilling und vervielfacht den ganzen Dreh (ohne Grenze).","lock":"ch6","flag":"","price":10,"combo":"g246","comboFx":"Wächst doppelt so schnell.","e":{"t":"spin","if":"hit","op":"xspin","v":0.1,"grow":0.052,"gif":"anytriple","with":"g246","wx":2}}
+                   ,{"gen":1,"id":"g248","name":"Chaos-Onmyoji","rar":0,"fx":"Mindestens ein Manga-Joker sichtbar: Dreh x1,5.","lock":"ch3","flag":"","price":6,"combo":"g249","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"count:wild>=1","op":"xspin","v":0.5,"with":"g249","wx":2}}
+                   ,{"gen":1,"id":"g249","name":"Chaos-Söldner","rar":0,"fx":"+$1 nach jedem Dreh mit Treffer.","lock":"","flag":"","price":6,"combo":"g248","comboFx":"Doppelte Wirkung.","e":{"t":"money","if":"hit","op":"money","v":1,"with":"g248","wx":2}}
+                   ,{"gen":1,"id":"g250","name":"Chaos-Wächter","rar":0,"fx":"Jeder Treffer: +2 Mult pro sichtbarem Manga-Joker.","lock":"","flag":"","price":6,"combo":"g251","comboFx":"Doppelte Wirkung.","e":{"t":"line","op":"mult","v":2,"per":"count:wild","with":"g251","wx":2}}
+                   ,{"gen":1,"id":"g251","name":"Chaos-Klingentänzer","rar":3,"fx":"Ab 2 Treffern: Dreh +x0,34 pro Treffer.","lock":"ch8","flag":"","price":13,"combo":"g250","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"nwins>=2","op":"xspin","v":0.34,"per":"nwins","with":"g250","wx":2}}
+                   ,{"gen":1,"id":"g252","name":"Chaos-Kampfmagier","rar":2,"fx":"Treffer mit Joker-Symbol: +x0,85 Mult pro Feld im Treffer.","lock":"e5","flag":"","price":10,"combo":"g253","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild","op":"xmult","v":0.85,"per":"n","with":"g253","wx":2}}
+                   ,{"gen":1,"id":"g253","name":"Chaos-Faustkämpfer","rar":1,"fx":"Treffer mit Joker-Symbol: +17 Chips pro Abschnitt.","lock":"ch2","flag":"","price":8,"combo":"g252","comboFx":"Doppelte Wirkung.","e":{"t":"line","if":"wild","op":"chips","v":17,"per":"ante","with":"g252","wx":2}}
+                   ,{"gen":1,"id":"g254","name":"Chaos-Bogenschütze","rar":0,"fx":"Letzter Dreh eines Blinds: x1,6.","lock":"ch3","flag":"","price":6,"combo":"g255","comboFx":"Doppelte Wirkung.","e":{"t":"spin","if":"last&hit","op":"xspin","v":0.6,"with":"g255","wx":2}}
+                   ,{"gen":1,"id":"g255","name":"Chaos-Rebell","rar":0,"fx":"Jeder Treffer: +2 Mult. Wächst um +0,5 nach jedem Dreh ohne Treffer (ohne Grenze).","lock":"","flag":"","price":6,"combo":"g254","comboFx":"Wächst doppelt so schnell.","e":{"t":"line","op":"mult","v":2,"grow":0.5,"gif":"nohit","with":"g254","wx":2}}
+               ],
+    "modes":  [
+                  {
+                      "id":  "normal",
+                      "name":  "Normaler Modus",
+                      "desc":  "Der klassische Run: 8 Abschnitte mit Small Blind, Big Blind und Boss. Danach endlos.",
+                      "startMoney":  5,
+                      "spins":  7,
+                      "table":  [
+                                    [
+                                        40,
+                                        110,
+                                        240
+                                    ],
+                                    [
+                                        800,
+                                        1400,
+                                        2300
+                                    ],
+                                    [
+                                        3500,
+                                        6000,
+                                        9500
+                                    ],
+                                    [
+                                        12000,
+                                        19000,
+                                        29000
+                                    ],
+                                    [
+                                        34000,
+                                        52000,
+                                        78000
+                                    ],
+                                    [
+                                        90000,
+                                        135000,
+                                        200000
+                                    ],
+                                    [
+                                        240000,
+                                        360000,
+                                        520000
+                                    ],
+                                    [
+                                        560000,
+                                        850000,
+                                        1250000
+                                    ]
+                                ],
+                      "endless":  2.2,
+                      "startReels":  [
+                                         [
+                                             "cherry",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry",
+                                             "lemon",
+                                             "grape"
+                                         ],
+                                         [
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "grape",
+                                             "cherry",
+                                             "lemon"
+                                         ],
+                                         [
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry"
+                                         ]
+                                     ],
+                      "startInv":  {
+                                       "clover":  1
+                                   },
+                      "kind":  "classic"
+                  },
+                  {
+                      "id":  "story",
+                      "name":  "Story-Modus",
+                      "desc":  "Die Geschichte von Ren und dem Automaten Kiko: 8 Kapitel mit festen Bossen und Manga-Seiten.",
+                      "startMoney":  5,
+                      "spins":  7,
+                      "table":  [
+                                    [
+                                        40,
+                                        110,
+                                        240
+                                    ],
+                                    [
+                                        800,
+                                        1400,
+                                        2300
+                                    ],
+                                    [
+                                        3500,
+                                        6000,
+                                        9500
+                                    ],
+                                    [
+                                        12000,
+                                        19000,
+                                        29000
+                                    ],
+                                    [
+                                        34000,
+                                        52000,
+                                        78000
+                                    ],
+                                    [
+                                        90000,
+                                        135000,
+                                        200000
+                                    ],
+                                    [
+                                        240000,
+                                        360000,
+                                        520000
+                                    ],
+                                    [
+                                        560000,
+                                        850000,
+                                        1250000
+                                    ]
+                                ],
+                      "endless":  2.2,
+                      "startReels":  [
+                                         [
+                                             "cherry",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry",
+                                             "lemon",
+                                             "grape"
+                                         ],
+                                         [
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "grape",
+                                             "cherry",
+                                             "lemon"
+                                         ],
+                                         [
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry"
+                                         ]
+                                     ],
+                      "startInv":  {
+                                       "clover":  1
+                                   },
+                      "kind":  "story",
+                      "bosses":  [
+                                     "daempfer",
+                                     "geiz",
+                                     "perfekt",
+                                     "stille",
+                                     "rost",
+                                     "sperre",
+                                     "fessel",
+                                     "croupier"
+                                 ]
+                  },
+                  {
+                      "id":  "endless",
+                      "name":  "Endlosmodus",
+                      "desc":  "Spiele so lange du überlebst. Ab Abschnitt 9 steigen die Ziele noch steiler (×2,6), alle 4 Abschnitte 1 Dreh weniger, und jeder Boss kombiniert zwei Regeln.",
+                      "startMoney":  5,
+                      "spins":  7,
+                      "table":  [
+                                    [
+                                        40,
+                                        110,
+                                        240
+                                    ],
+                                    [
+                                        800,
+                                        1400,
+                                        2300
+                                    ],
+                                    [
+                                        3500,
+                                        6000,
+                                        9500
+                                    ],
+                                    [
+                                        12000,
+                                        19000,
+                                        29000
+                                    ],
+                                    [
+                                        34000,
+                                        52000,
+                                        78000
+                                    ],
+                                    [
+                                        90000,
+                                        135000,
+                                        200000
+                                    ],
+                                    [
+                                        240000,
+                                        360000,
+                                        520000
+                                    ],
+                                    [
+                                        560000,
+                                        850000,
+                                        1250000
+                                    ]
+                                ],
+                      "endless":  2.6,
+                      "startReels":  [
+                                         [
+                                             "cherry",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry",
+                                             "lemon",
+                                             "grape"
+                                         ],
+                                         [
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "grape",
+                                             "cherry",
+                                             "lemon"
+                                         ],
+                                         [
+                                             "grape",
+                                             "cherry",
+                                             "lemon",
+                                             "lemon",
+                                             "cherry",
+                                             "grape",
+                                             "lemon",
+                                             "cherry"
+                                         ]
+                                     ],
+                      "startInv":  {
+                                       "clover":  1
+                                   },
+                      "kind":  "endless",
+                      "hardEvery":  4
+                  }
+              ],
+    "blinds":  [
+                   "Small Blind",
+                   "Big Blind",
+                   "Boss Blind"
+               ],
+    "constants":  {
+                      "maxSlots":  12,
+                      "finalAnte":  8,
+                      "baseJokerSlots":  6,
+                      "cardSlots":  3,
+                      "benchSlots":  3
+                  },
+    "achievements":  [
+                         {
+                             "id":  "a3",
+                             "name":  "Aufwärmrunde",
+                             "desc":  "Erreiche Abschnitt 3.",
+                             "goal":  3,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "seven"
+                                        },
+                             "stat":  "bestAnte"
+                         },
+                         {
+                             "id":  "a5",
+                             "name":  "Weit gekommen",
+                             "desc":  "Erreiche Abschnitt 5.",
+                             "goal":  5,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "tresor"
+                                        },
+                             "stat":  "bestAnte"
+                         },
+                         {
+                             "id":  "a6",
+                             "name":  "Hoher Einsatz",
+                             "desc":  "Erreiche Abschnitt 6.",
+                             "goal":  6,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "crown"
+                                        },
+                             "stat":  "bestAnte"
+                         },
+                         {
+                             "id":  "win",
+                             "name":  "Automat gemeistert",
+                             "desc":  "Gewinne einen Run (Boss von Abschnitt 8 besiegen).",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "overdrive"
+                                        },
+                             "stat":  "wins"
+                         },
+                         {
+                             "id":  "boss3",
+                             "name":  "Bossjäger",
+                             "desc":  "Besiege insgesamt 3 Bosse.",
+                             "goal":  3,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "wild"
+                                        },
+                             "stat":  "bosses"
+                         },
+                         {
+                             "id":  "spin1000",
+                             "name":  "Tausender",
+                             "desc":  "Erziele 1.000 Punkte mit einem einzigen Dreh.",
+                             "goal":  1000,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "horseshoe"
+                                        },
+                             "stat":  "bestSpin"
+                         },
+                         {
+                             "id":  "s10k",
+                             "name":  "Zehntausender",
+                             "desc":  "Erziele 10.000 Punkte mit einem einzigen Dreh.",
+                             "goal":  10000,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "ueber"
+                                        },
+                             "stat":  "bestSpin"
+                         },
+                         {
+                             "id":  "spins100",
+                             "name":  "Stammgast",
+                             "desc":  "Drehe insgesamt 100-mal.",
+                             "goal":  100,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "melon"
+                                        },
+                             "stat":  "spins"
+                         },
+                         {
+                             "id":  "money50",
+                             "name":  "Goldgrube",
+                             "desc":  "Besitze in einem Run $50 gleichzeitig.",
+                             "goal":  50,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "zins"
+                                        },
+                             "stat":  "maxMoney"
+                         },
+                         {
+                             "id":  "lines9",
+                             "name":  "Alle Linien",
+                             "desc":  "Schalte in einem Run alle 9 Gewinnlinien frei.",
+                             "goal":  9,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "architekt"
+                                        },
+                             "stat":  "maxLines"
+                         },
+                         {
+                             "id":  "nohit5",
+                             "name":  "Pechsträhne",
+                             "desc":  "Drehe 5-mal hintereinander ohne Treffer.",
+                             "goal":  5,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "pech"
+                                        },
+                             "stat":  "maxMiss"
+                         },
+                         {
+                             "id":  "lines5",
+                             "name":  "Fünffach-Treffer",
+                             "desc":  "Gewinne mit 5 Linien in einem einzigen Dreh.",
+                             "goal":  5,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "doppel"
+                                        },
+                             "stat":  "maxWin"
+                         },
+                         {
+                             "id":  "disc10",
+                             "name":  "Entdecker",
+                             "desc":  "Entdecke 10 verschiedene Joker.",
+                             "goal":  10,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "orakel"
+                                        },
+                             "stat":  "discJokers"
+                         },
+                         {
+                             "id":  "jk3",
+                             "name":  "Joker-Sammler",
+                             "desc":  "Rüste 3 Joker gleichzeitig aus.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "upg",
+                                            "id":  "jokerSlot"
+                                        },
+                             "stat":  "flag:jk3"
+                         },
+                         {
+                             "id":  "div5",
+                             "name":  "Vielfalt",
+                             "desc":  "Gewinne ein Blind mit mindestens 5 Symbolarten auf den Walzen.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "regenbogen"
+                                        },
+                             "stat":  "flag:div5"
+                         },
+                         {
+                             "id":  "purist",
+                             "name":  "Purist",
+                             "desc":  "Besiege einen Boss ohne ausgerüstete Joker.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "spiegel"
+                                        },
+                             "stat":  "flag:purist"
+                         },
+                         {
+                             "id":  "rare",
+                             "name":  "Edelsteinsammlung",
+                             "desc":  "Habe mindestens 24 Symbole auf den Walzen – alle selten oder besser.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "alchemist"
+                                        },
+                             "stat":  "flag:rare"
+                         },
+                         {
+                             "id":  "zz",
+                             "name":  "Zickzack-Finale",
+                             "desc":  "Gewinne ein Blind mit einem Dreh, der auf einer Zickzack-Linie trifft.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "wildcard"
+                                        },
+                             "stat":  "flag:zz"
+                         },
+                         {
+                             "id":  "close90",
+                             "name":  "Knapp daneben",
+                             "desc":  "Verliere einen Run mit mindestens 90 % des Punktziels.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "phoenix"
+                                        },
+                             "stat":  "flag:close90"
+                         },
+                         {
+                             "id":  "star2",
+                             "name":  "Doppelte Aura",
+                             "desc":  "Triff mit einem Feld, das von zwei Aura-Meister verstärkt wird.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "sterng"
+                                        },
+                             "stat":  "flag:star2"
+                         },
+                         {
+                             "id":  "empty3",
+                             "name":  "Leerstelle",
+                             "desc":  "Gewinne ein Blind mit mindestens 3 freien Walzenplätzen.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "leer"
+                                        },
+                             "stat":  "flag:empty3"
+                         },
+                         {
+                             "id":  "seven3",
+                             "name":  "Samurai-Trio",
+                             "desc":  "Triff einen Dreifach-Ren.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "lucky7"
+                                        },
+                             "stat":  "flag:seven3"
+                         },
+                         {
+                             "id":  "diam3",
+                             "name":  "Dämonenfest",
+                             "desc":  "Triff einen Dreifach-Oni.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "schleifer"
+                                        },
+                             "stat":  "flag:diam3"
+                         },
+                         {
+                             "id":  "ch1",
+                             "name":  "Kapitel 1: Neon-Gasse",
+                             "desc":  "Besiege den ersten Story-Boss.",
+                             "goal":  1,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "kreuz"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch2",
+                             "name":  "Kapitel 2: Der Hafen",
+                             "desc":  "Schließe Kapitel 2 ab.",
+                             "goal":  2,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "kette"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch3",
+                             "name":  "Kapitel 3: Der Tempel",
+                             "desc":  "Schließe Kapitel 3 ab.",
+                             "goal":  3,
+                             "reward":  {
+                                            "t":  "sym",
+                                            "id":  "diamond"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch4",
+                             "name":  "Kapitel 4: Das Labor",
+                             "desc":  "Schließe Kapitel 4 ab.",
+                             "goal":  4,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "zwilling"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch5",
+                             "name":  "Kapitel 5: Die Bank",
+                             "desc":  "Schließe Kapitel 5 ab.",
+                             "goal":  5,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "fass"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch6",
+                             "name":  "Kapitel 6: Der Turm",
+                             "desc":  "Schließe Kapitel 6 ab.",
+                             "goal":  6,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "midas"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch7",
+                             "name":  "Kapitel 7: Die Ketten",
+                             "desc":  "Schließe Kapitel 7 ab.",
+                             "goal":  7,
+                             "reward":  {
+                                            "t":  "upg",
+                                            "id":  "combo"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "ch8",
+                             "name":  "Kapitel 8: Das Haus Jackpot",
+                             "desc":  "Besiege den Croupier und beende die Geschichte.",
+                             "goal":  8,
+                             "reward":  {
+                                            "t":  "joker",
+                                            "id":  "overdrive"
+                                        },
+                             "stat":  "storyChapters"
+                         },
+                         {
+                             "id":  "e5",
+                             "name":  "Endlos: Durchhalter",
+                             "desc":  "Erreiche Abschnitt 5 im Endlosmodus.",
+                             "goal":  5,
+                             "reward":  {
+                                            "t":  "",
+                                            "id":  ""
+                                        },
+                             "stat":  "endless_bestAnte"
+                         },
+                         {
+                             "id":  "e10",
+                             "name":  "Endlos: Unaufhaltsam",
+                             "desc":  "Erreiche Abschnitt 10 im Endlosmodus.",
+                             "goal":  10,
+                             "reward":  {
+                                            "t":  "",
+                                            "id":  ""
+                                        },
+                             "stat":  "endless_bestAnte"
+                         },
+                         {
+                             "id":  "e15",
+                             "name":  "Endlos: Legende",
+                             "desc":  "Erreiche Abschnitt 15 im Endlosmodus.",
+                             "goal":  15,
+                             "reward":  {
+                                            "t":  "",
+                                            "id":  ""
+                                        },
+                             "stat":  "endless_bestAnte"
+                         }
+                     ],
+    "settingsDefault":  {
+                            "music":  0.35,
+                            "sfx":  0.7,
+                            "anim":  true,
+                            "reduce":  false,
+                            "speed":  "normal",
+                            "scale":  1,
+                            "lang":  "de"
+                        },
+    "speeds":  {
+                   "langsam":  {
+                                   "n":  "Langsam",
+                                   "f":  1.5
+                               },
+                   "normal":  {
+                                  "n":  "Normal",
+                                  "f":  1
+                              },
+                   "schnell":  {
+                                   "n":  "Schnell",
+                                   "f":  0.6
+                               },
+                   "turbo":  {
+                                 "n":  "Turbo",
+                                 "f":  0.3
+                             }
+               }
+}
