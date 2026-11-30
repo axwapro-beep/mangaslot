@@ -1,4 +1,4 @@
-/* MangaSlot Web – gleiches Designsystem wie die PC-Version (UI/SlotStyle): Papier, Tusche, Rot, Gelb, Bangers + M PLUS Rounded 1c */
+﻿/* MangaSlot Web – gleiches Designsystem wie die PC-Version (UI/SlotStyle): Papier, Tusche, Rot, Gelb, Bangers + M PLUS Rounded 1c */
 @font-face { font-family: Bangers; src: url(fonts/Bangers-Regular.ttf); font-display: swap; }
 @font-face { font-family: Rounded; src: url(fonts/MPLUSRounded1c-Medium.ttf); font-weight: 500; font-display: swap; }
 @font-face { font-family: Rounded; src: url(fonts/MPLUSRounded1c-Bold.ttf); font-weight: 700; font-display: swap; }
@@ -355,3 +355,10 @@ input[type=range] { width: 180px; accent-color: var(--red); }
   #scr-game.active { padding-bottom: 80px !important; }
 }
 @media (max-height: 500px) and (orientation: landscape) { .machine { padding-right: 56px; } .lever { width: 46px; min-height: 120px; top: 12%; } .lever-ball { width: 28px; height: 28px; } .lever-rod { top: 14px; width: 9px; } .lever-base { width: 36px; height: 24px; } .lever-lbl { font-size: 11px; } }
+
+/* ---- 3D-Hebel (Blender-Render, 16 Bilder) ---- */
+.lever { width: 104px; height: auto; min-height: 0; max-height: none; top: 50%; transform: translateY(-58%); right: 2px; justify-content: flex-start; }
+.lever-img { width: 104px; height: 335px; background: url(art/Lever/lever_sheet.png) 0 0 / 1600% 100% no-repeat; filter: drop-shadow(4px 5px 3px rgba(0,0,0,.28)); }
+.machine { padding-right: 106px; }
+@media (orientation: portrait) and (max-width: 900px) { .machine { padding-right: 62px; } .lever { width: 60px; right: 0; top: 46%; } .lever-img { width: 60px; height: 193px; } }
+@media (max-height: 500px) and (orientation: landscape) { .machine { padding-right: 52px; } .lever { width: 48px; top: 48%; } .lever-img { width: 48px; height: 155px; } }

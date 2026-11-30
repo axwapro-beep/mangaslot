@@ -399,18 +399,18 @@ function bossIntro(force) {
   band.classList.remove('hidden'); Snd.sfx(10);
   band.querySelector('button').onclick = () => { band.classList.add('hidden'); Snd.sfx(0); };
 }
-// Hebel an der Seite des Automaten: antippen oder nach unten ziehen löst den Dreh aus
+// Hebel an der Seite des Automaten (3D-Render, 16 Bilder): antippen oder nach unten ziehen löst den Dreh aus
 (() => {
-  const lv = $('lever'), arm = lv.querySelector('.lever-arm'); let drag = null, anim = false;
-  const set = a => { arm.style.transform = `perspective(420px) rotateX(${-a}deg)`; };
-  const pull = () => {
-    if (anim) return; anim = true; arm.style.transition = 'transform .16s ease-in'; set(150);
-    setTimeout(() => { $('spin-btn').click(); arm.style.transition = 'transform .45s cubic-bezier(.3,1.6,.5,1)'; set(0); setTimeout(() => { anim = false; arm.style.transition = ''; }, 460); }, 170);
-  };
-  lv.addEventListener('pointerdown', e => { if (anim) return; drag = { y: e.clientY, h: arm.offsetHeight || 120, a: 0 }; lv.setPointerCapture(e.pointerId); arm.style.transition = ''; e.preventDefault(); });
-  lv.addEventListener('pointermove', e => { if (!drag) return; drag.a = Math.max(0, Math.min(150, (e.clientY - drag.y) / drag.h * 180)); set(drag.a); });
-  const up = () => { if (!drag) return; const d = drag; drag = null; if (d.a > 70 || d.a < 8) { set(d.a); pull(); } else { arm.style.transition = 'transform .3s ease-out'; set(0); } };
+  const lv = $('lever'), im = lv.querySelector('.lever-img'), NF = 16; let drag = null, anim = false, cur = 0;
+  const set = p => { cur = Math.max(0, Math.min(1, p)); const f = Math.round(cur * (NF - 1)); im.style.backgroundPosition = `${(f / (NF - 1)) * 100}% 0`; };
+  const tween = (from, to, ms, ease, done) => { const t0 = performance.now(); const st = () => { const k = Math.min(1, (performance.now() - t0) / ms); set(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(st); else if (done) done(); }; requestAnimationFrame(st); };
+  const back = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  const pull = () => { if (anim) return; anim = true; tween(cur, 1, 150, k => k * k, () => { $('spin-btn').click(); tween(1, 0, 480, back, () => { anim = false; set(0); }); }); };
+  lv.addEventListener('pointerdown', e => { if (anim) return; drag = { y: e.clientY, h: lv.offsetHeight || 200, p: 0 }; lv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  lv.addEventListener('pointermove', e => { if (!drag) return; drag.p = Math.max(0, Math.min(1, (e.clientY - drag.y) / (drag.h * 0.55))); set(drag.p); });
+  const up = () => { if (!drag) return; const d = drag; drag = null; if (d.p > 0.45 || d.p < 0.05) pull(); else tween(cur, 0, 250, k => 1 - (1 - k) * (1 - k)); };
   lv.addEventListener('pointerup', up); lv.addEventListener('pointercancel', () => { drag = null; set(0); });
+  set(0);
 })();
 $('spin-btn').onclick = () => { if (!$('boss-band').classList.contains('hidden')) { $('boss-band').classList.add('hidden'); return; } doSpin(); };
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
