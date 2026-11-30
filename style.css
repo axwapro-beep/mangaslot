@@ -331,3 +331,4 @@ input[type=range] { width: 180px; accent-color: var(--red); }
   .status { margin-top: 4px; }
 }
 @media (orientation: portrait) and (max-width: 900px) { #scr-game.boss #reels { height: min(72vw, 330px); } }
+.ed-helpbtn { margin: 8px 0 0 10px; padding: 4px 12px; font-size: 13px; } .ed-help { margin-top: 10px; padding: 12px 14px; background: #fff8d6; } .ed-help ol { margin: 8px 0 6px 18px; padding: 0; } .ed-help li { margin: 3px 0; font-size: 14px; } @media (max-width: 700px) { .ed-help li { font-size: 12px; } .ed-helpbtn { margin: 6px 0 0; } }

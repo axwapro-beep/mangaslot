@@ -68,7 +68,7 @@ function openShop() {
 }
 
 // ---------------- Editor ----------------
-let edSel = null, edInv = '';
+let edSel = null, edInv = '', edHelp = null;
 function openEditor() {
   if (!st.hasRun) return;
   if (!st.draft) { cmd({ op: 'editBegin' }); edSel = null; edInv = ''; }
@@ -77,6 +77,17 @@ function openEditor() {
     p.appendChild(band('Walzen umbauen', 'AUTOMATEN-EDITOR', 'Schließen', () => { cmd({ op: 'editCancel' }); closePanel(); }));
     const hint = edSel ? `PLATZ ${edSel[1] + 1} AUF WALZE ${edSel[0] + 1} GEWÄHLT · ANDEREN PLATZ ANTIPPEN = TAUSCHEN · INVENTAR-SYMBOL = EINSETZEN` : edInv ? 'SYMBOL AUS DEM INVENTAR GEWÄHLT · JETZT EINEN PLATZ ANTIPPEN' : 'ANTIPPEN · PLATZ ↔ PLATZ TAUSCHEN · INVENTAR → PLATZ EINSETZEN · GRÜN = GERADE SICHTBAR';
     p.appendChild(h('span', 'caption' + (edSel || edInv ? ' red' : ''), hint));
+    // Erklärung im Spiel: beim ersten Öffnen aufgeklappt, danach über „? SO GEHT'S“
+    if (edHelp === null) edHelp = !localStorage.getItem('mangaslot.edhelp');
+    const hb = button(edHelp ? '✕ ERKLÄRUNG SCHLIESSEN' : "? SO GEHT'S", 'ed-helpbtn', () => { edHelp = !edHelp; localStorage.setItem('mangaslot.edhelp', '1'); openEditor(); }); p.appendChild(hb);
+    if (edHelp) p.appendChild(h('div', 'ink-panel ed-help', `<span class="caption gold">SO FUNKTIONIERT DER EDITOR</span>
+      <ol><li><b>Walzen:</b> Jede Spalte ist eine Walze, jedes Feld ein Platz. <b class="mint">Grün</b> = gerade im Fenster sichtbar.</li>
+      <li><b>Tauschen:</b> Einen Platz antippen, dann einen zweiten (auch auf einer anderen Walze).</li>
+      <li><b>Einsetzen:</b> Ein Symbol im <b>Inventar</b> antippen, dann einen Platz. Das alte Symbol kommt ins Inventar.</li>
+      <li><b>Leeren / Verkaufen:</b> Platz antippen → „Platz leeren“. Inventar-Symbol antippen → „verkaufen“ (halber Wert).</li>
+      <li><b>Wirkung des Umbaus:</b> Zeigt sofort Treffer-Chance, Punkte und Geld pro Dreh. <b class="mint">▲</b> besser, <b class="red">▼</b> schlechter.</li>
+      <li><b>Fertig:</b> „UMBAU ÜBERNEHMEN“ speichert. „Verwerfen“ lässt alles wie vorher.</li></ol>
+      <div class="muted" style="font-size:12px">Tipp: Je öfter ein starkes Symbol auf allen Walzen liegt, desto öfter triffst du es. Schwache Symbole loszuwerden lohnt sich oft. ROST-Walzen sind gesperrt, „WIE 1/2/3“-Walzen sind Kopien.</div>`));
     const NR = Math.max(3, r.field), wrap = h('div', 'ed'), reelsBox = h('div', 'ed-reels'); reelsBox.style.setProperty('--n', NR); reelsBox.style.marginTop = '12px';
     for (let c = 0; c < NR; c++) {
       const src = c % 3, shift = 3 * Math.floor(c / 3), ghost = c >= 3, N = dr.reels[src].length, len = r.reels[src].length, rust = st.rusted[src];
