@@ -943,11 +943,11 @@
                    {
                        "id":  "echo",
                        "name":  "Echo",
-                       "rar":  1,
+                       "rar":  2,
                        "fx":  "+1 Mult auf jeden Treffer, wächst nach jedem Dreh mit Treffer um +1 (dauerhaft).",
                        "lock":  "ch3",
                        "flag":  "",
-                       "price":  8,
+                       "price":  10,
                        "combo":  "halle",
                        "comboFx":  "Echo wächst dreimal so schnell (+3 pro Treffer-Dreh)."
                    },
