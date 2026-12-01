@@ -259,7 +259,7 @@ function summaryScreen() {
   const mode = MODE(s.mode) || {}, title = s.won ? 'GEWONNEN!' : mode.kind === 'endless' ? `ENDLOS: ABSCHNITT ${s.ante}` : 'RUN VORBEI';
   box.innerHTML = '';
   box.appendChild(band(s.won ? 'Automat gemeistert' : 'Zusammenfassung', title, null));
-  box.appendChild(h('p', 'muted', s.byChoice ? 'Run beendet.' : `${num(s.score)} von ${num(s.target)} Punkten im ${esc(s.blindName)}, Abschnitt ${s.ante}.`));
+  box.appendChild(h('p', 'muted', s.byChoice ? 'Run beendet.' : `${num(s.score)} von ${num(s.target)} Punkten – ${esc(s.blindName)}, Abschnitt ${s.ante}.`));
   box.appendChild(h('div', 'tiles', `<div class="tile"><div class="eyebrow">Abschnitt</div><div class="v red">${s.ante}</div></div><div class="tile"><div class="eyebrow">Punkte</div><div class="v">${num(s.total)}</div></div><div class="tile"><div class="eyebrow">Bester Dreh</div><div class="v mint">${num(s.bestSpin)}</div></div><div class="tile"><div class="eyebrow">Geld</div><div class="v red">$${num(s.money)}</div></div>`));
   if (s.jokers.length) box.appendChild(h('div', '', `<div class="eyebrow">Deine Joker</div>${s.jokers.map(id => `<img src="art/Jokers/${id}.png" title="${esc((J(id) || {}).name)}" style="width:52px;margin:4px">`).join('')}`));
   if (s.syms.length) box.appendChild(h('div', '', `<div class="eyebrow">Deine Symbole</div>${s.syms.map(id => `<img src="art/Symbols/${id}.png" style="width:40px;margin:3px">`).join('')}`));
@@ -280,7 +280,7 @@ function progress(tab) {
   const c = $('prog-content'); c.innerHTML = '';
   const disc = (t, id) => !!(m.disc && m.disc[t] && m.disc[t].includes(id));
   if (progTab === 'story') {
-    const done = (m.stats && m.stats.story_chapters) || 0, g = h('div', 'grid3');
+    const done = (m.stats && (m.stats.storyChapters || m.stats.story_chapters)) || 0, g = h('div', 'grid3');
     STORY.chapters.forEach(ch => {
       const open = done >= ch.n - 1, ok = done >= ch.n, vil = STORY.characters[ch.villain];
       const e = h('div', 'entry' + (open ? '' : ' locked'), `<img src="${open ? 'art/Story/' + vil.art + '.png' : 'art/Icons/lock.png'}"><div><div class="t" style="color:${ok ? 'var(--mint)' : 'inherit'}">Kapitel ${ch.n} · ${open ? esc(ch.title) : '???'}</div><div class="s">${ok ? 'Boss besiegt: ' + esc(vil.name) : open ? 'Als Nächstes im Story-Modus' : 'Noch gesperrt'}</div></div>`);
@@ -431,7 +431,8 @@ function openProgressInfo() {
 }
 function challengeList() {
   const P = st.prog || {}, box = h('div', 'chg-list', '<div class="eyebrow">Herausforderungen</div>');
-  for (const c of (D.challenges || [])) { const s = (P.challenges || []).find(x => x.id === c.id) || {}; const pr = Math.min(1, (s.prog || 0) / (c.goal || 1));
+  const doneOf = c => !!((P.challenges || []).find(x => x.id === c.id) || {}).done;
+  for (const c of [...(D.challenges || [])].sort((a, b) => doneOf(a) - doneOf(b))) { const s = (P.challenges || []).find(x => x.id === c.id) || {}; const pr = Math.min(1, (s.prog || 0) / (c.goal || 1));
     box.appendChild(h('div', 'chg' + (s.done ? ' done' : ''), `<div class="chg-t"><b>${esc(c.name)}</b><span class="coin">C</span>${c.coins}</div><div class="chg-d">${esc(c.desc)}</div><div class="bar"><i style="width:${Math.round(pr * 100)}%"></i></div><div class="chg-s">${s.done ? 'ERLEDIGT' : c.goal > 1 ? `${num(Math.min(s.prog || 0, c.goal))} / ${num(c.goal)}` : 'offen'}</div>`)); }
   return box;
 }

@@ -1381,8 +1381,8 @@
                       "table":  [
                                     [
                                         40,
-                                        110,
-                                        240
+                                        100,
+                                        200
                                     ],
                                     [
                                         800,
@@ -1471,7 +1471,7 @@
                   {
                       "id":  "endless",
                       "name":  "Endlosmodus",
-                      "desc":  "Spiele so lange du überlebst. Ab Abschnitt 9 steigen die Ziele noch steiler (×2,6), alle 4 Abschnitte 1 Dreh weniger, und jeder Boss kombiniert zwei Regeln.",
+                      "desc":  "Spiele so lange du überlebst. Ab Abschnitt 9 steigen die Ziele noch steiler (×2,6), alle 4 Abschnitte 1 Dreh weniger, und jeder Boss kombiniert zwei Regeln. Jeder Boss bringt 2 Manga Coins je Abschnitt extra.",
                       "startMoney":  5,
                       "spins":  7,
                       "table":  [
@@ -1986,6 +1986,18 @@
         { "id": "crates10", "name": "Kistenknacker", "desc": "Öffne 10 Kisten.", "stat": "cratesOpened", "goal": 10, "coins": 50 },
         { "id": "endless8", "name": "Endlos-Profi", "desc": "Erreiche im Endlos-Modus Abschnitt 8.", "stat": "endless_bestAnte", "goal": 8, "coins": 100 },
         { "id": "wins3", "name": "Dreifacher Meister", "desc": "Gewinne 3 Runs.", "stat": "wins", "goal": 3, "coins": 120 },
-        { "id": "spins500", "name": "Dauerdreher", "desc": "Drehe insgesamt 500 Mal.", "stat": "spins", "goal": 500, "coins": 50 }
+        { "id": "spins500", "name": "Dauerdreher", "desc": "Drehe insgesamt 500 Mal.", "stat": "spins", "goal": 500, "coins": 50 },
+        { "id": "boss25", "name": "Bossjäger III", "desc": "Besiege insgesamt 25 Bosse.", "stat": "bosses", "goal": 25, "coins": 120 },
+        { "id": "spin1m", "name": "Giga-Dreh", "desc": "Erziele 1.000.000 Punkte mit einem Dreh.", "stat": "bestSpin", "goal": 1000000, "coins": 150 },
+        { "id": "lines9", "name": "Volltreffer", "desc": "Triff 9 Gewinnlinien in einem Dreh.", "stat": "maxWin", "goal": 9, "coins": 150 },
+        { "id": "crates30", "name": "Sammelwut", "desc": "Öffne 30 Kisten.", "stat": "cratesOpened", "goal": 30, "coins": 100 },
+        { "id": "endless12", "name": "Endlos-Legende", "desc": "Erreiche im Endlos-Modus Abschnitt 12.", "stat": "endless_bestAnte", "goal": 12, "coins": 200 },
+        { "id": "wins10", "name": "Großmeister", "desc": "Gewinne 10 Runs.", "stat": "wins", "goal": 10, "coins": 250 },
+        { "id": "spins2000", "name": "Walzen-Marathon", "desc": "Drehe insgesamt 2.000 Mal.", "stat": "spins", "goal": 2000, "coins": 100 },
+        { "id": "money250", "name": "Goldrausch", "desc": "Habe 250 $ gleichzeitig.", "stat": "maxMoney", "goal": 250, "coins": 100 },
+        { "id": "story24", "name": "Ende der Geschichte", "desc": "Schließe alle 24 Story-Level ab.", "stat": "storyLevels", "goal": 24, "coins": 200 },
+        { "id": "feld6", "name": "Großes Kino", "desc": "Schaffe einen Blind mit einem 6×6-Feld.", "stat": "flag:feld6", "goal": 1, "coins": 80 },
+        { "id": "fs12", "name": "Freispiel-Regen", "desc": "Gewinne 12 Freispiele auf einmal (5 FREE-SPINS-Stempel).", "stat": "flag:fs12", "goal": 1, "coins": 80 },
+        { "id": "oneshot", "name": "Ein Schlag", "desc": "Besiege einen Boss mit dem ersten Dreh.", "stat": "flag:oneshot", "goal": 1, "coins": 120 }
     ]
 }

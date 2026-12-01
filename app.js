@@ -113,7 +113,7 @@ function menu() {
   closePanel(); show('menu'); state();
   const m = M(), saves = st.saves || {};
   $('menu-user').textContent = Api.guest ? 'Gast (nur dieses Gerät)' : (Api.user ? 'Angemeldet: ' + Api.user : '');
-  const chDone = (m.stats && m.stats.story_chapters) || 0; $('menu-ch').textContent = Math.min(8, chDone + 1);
+  const chDone = (m.stats && (m.stats.storyChapters || m.stats.story_chapters)) || 0; $('menu-ch').textContent = Math.min(8, chDone + 1);
   const box = $('menu-buttons'); box.innerHTML = '';
   const btn = (n, label, hot, fn) => { const b = h('div', 'mbtn' + (hot ? ' hot' : ''), `<span class="num">${n}</span><span class="lbl">${label}</span>`); b.onclick = () => { Snd.sfx(0); fn(); }; box.appendChild(b); return b; };
   const sub = (html) => { const s = h('div', 'msub', html); box.appendChild(s); return s; };

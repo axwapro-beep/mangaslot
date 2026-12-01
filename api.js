@@ -10,7 +10,12 @@ const Api = (() => {
   let sess = null; try { sess = JSON.parse(localStorage.getItem(K.s) || 'null'); } catch (e) {}
   let guest = !sess && localStorage.getItem(K.g) === '1';
   let saving = null, pending = null, lastSaved = '';
-  const idOf = name => name.trim().toLowerCase() + '@spieler.mangaslot.app';
+  // Kennung aus dem Namen. Umlaute/ß sind in E-Mail-Kennungen nicht erlaubt (Registrierung schlug fehl) →
+  // jedes Zeichen außer a-z 0-9 _ - wird als +XXXX (Unicode, 4 Hex-Stellen) geschrieben. Reine ASCII-Namen bleiben wie bisher.
+  const enc = name => Array.from(name.trim().toLowerCase()).map(ch => /[a-z0-9_\-]/.test(ch) ? ch : '+' + ch.codePointAt(0).toString(16).padStart(4, '0')).join('');
+  const idOf = name => enc(name) + '@spieler.mangaslot.app';
+  const rawIdOf = name => name.trim().toLowerCase() + '@spieler.mangaslot.app';
+  const backupKey = () => 'mangaslot.backup.' + (sess ? sess.uid : '');
   const NAME_RE = /^[A-Za-z0-9_\-äöüÄÖÜß]{3,20}$/;
 
   function err(msg, status) { const e = new Error(msg); e.status = status; return e; }
@@ -46,15 +51,28 @@ const Api = (() => {
       if (!j || !j.access_token) { if (j && j.identities && j.identities.length === 0) throw err('Dieser Benutzername ist schon vergeben.'); return this.login(u, p); }
       store(j); return { username: sess.name };
     },
-    async login(u, p) { store(await http('POST', '/auth/v1/token?grant_type=password', { email: idOf(String(u || '')), password: p })); return { username: sess.name }; },
+    async login(u, p) {
+      u = String(u || '');
+      try { store(await http('POST', '/auth/v1/token?grant_type=password', { email: idOf(u), password: p })); }
+      catch (e) {   // ältere Accounts mit Sonderzeichen wurden mit der unveränderten Kennung angelegt
+        if (idOf(u) === rawIdOf(u) || e.status !== 400) throw e;
+        store(await http('POST', '/auth/v1/token?grant_type=password', { email: rawIdOf(u), password: p }));
+      }
+      return { username: sess.name };
+    },
     async logout() { try { if (sess) await http('POST', '/auth/v1/logout', null, await token()); } catch (e) {} store(null); guest = false; localStorage.removeItem(K.g); },
     playAsGuest() { guest = true; localStorage.setItem(K.g, '1'); },
     async check() { if (!sess) return false; try { await http('GET', '/auth/v1/user', null, await token()); return true; } catch (e) { if (e.status === 401 || e.status === 403) store(null); return !!sess; } },
     async load() {
       if (guest) { const s = localStorage.getItem(K.gb); return s ? JSON.parse(s) : null; }
-      const rows = await http('GET', `/rest/v1/saves?select=data&user_id=eq.${sess.uid}`, null, await token());
+      // lokale Sicherung dieses Accounts: falls das letzte Online-Speichern fehlschlug (Funkloch, Tab geschlossen)
+      let local = null; try { local = JSON.parse(localStorage.getItem(backupKey()) || 'null'); } catch (e) {}
+      let rows;
+      try { rows = await http('GET', `/rest/v1/saves?select=data&user_id=eq.${encodeURIComponent(sess.uid)}`, null, await token()); }
+      catch (e) { if (local && e.status !== 401) { lastSaved = ''; return local; } throw e; }   // offline: mit der lokalen Sicherung weiterspielen
       const b = rows && rows[0] ? rows[0].data : null;
       if (b) { const o = { ...b }; delete o.ts; lastSaved = JSON.stringify(o); } else lastSaved = '';
+      if (local && (!b || (local.ts || 0) > (b.ts || 0))) { lastSaved = ''; return local; }   // neuer als online → wird beim nächsten Speichern hochgeladen
       return b;
     },
     // speichert nur bei Änderungen; schnelle Folgeaufrufe werden zusammengefasst
@@ -63,12 +81,14 @@ const Api = (() => {
       bundle.ts = Date.now(); const text = JSON.stringify(bundle);
       if (guest) { localStorage.setItem(K.gb, text); return Promise.resolve(); }
       if (!sess) return Promise.resolve();
+      try { localStorage.setItem(backupKey(), text); } catch (e) {}
       pending = text; if (saving) return saving;
       saving = (async () => {
+        let wait = 5000;
         while (pending) {
           const t = pending; pending = null;
-          try { await http('POST', '/rest/v1/saves?on_conflict=user_id', { user_id: sess.uid, data: JSON.parse(t), updated: new Date().toISOString() }, await token(), { Prefer: 'resolution=merge-duplicates,return=minimal' }); const o = JSON.parse(t); delete o.ts; lastSaved = JSON.stringify(o); }
-          catch (e) { console.warn('Speichern fehlgeschlagen', e.message); if (!sess) break; pending = pending || t; await new Promise(r => setTimeout(r, 5000)); }
+          try { await http('POST', '/rest/v1/saves?on_conflict=user_id', { user_id: sess.uid, data: JSON.parse(t), updated: new Date().toISOString() }, await token(), { Prefer: 'resolution=merge-duplicates,return=minimal' }); const o = JSON.parse(t); delete o.ts; lastSaved = JSON.stringify(o); wait = 5000; }
+          catch (e) { console.warn('Speichern fehlgeschlagen', e.message); if (!sess) break; pending = pending || t; await new Promise(r => setTimeout(r, wait)); wait = Math.min(60000, wait * 2); }   // Funkloch: seltener versuchen, Stand bleibt lokal gesichert
         }
         saving = null;
       })();
