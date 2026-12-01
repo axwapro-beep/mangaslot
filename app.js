@@ -16,6 +16,63 @@ function num(v) {
 function dec(v) { return (Math.round((v || 0) * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }); }
 const upper = s => String(s).toLocaleUpperCase('de-DE');
 
+// ---------------- Handy-Layout: Info-Knöpfe und Seiten statt Scrollen ----------------
+const PHONE_MQ = '(orientation: portrait) and (max-width: 900px), (max-height: 500px)';
+const isPhone = () => matchMedia(PHONE_MQ).matches;
+// ⓘ-Knopf: Erklärung erscheint als Sprechblase beim Antippen
+const tip = (text, title = '', cls = '') => `<button type="button" class="ib ${cls}" data-tip="${esc(text)}"${title ? ` data-tipt="${esc(title)}"` : ''} aria-label="Info">i</button>`;
+function tipShow(src) {
+  tipHide(); const r = src.getBoundingClientRect(), b = h('div', 'tipbub');
+  b.id = 'tipbub'; b._src = src;
+  b.innerHTML = (src.dataset.tipt ? `<b>${esc(src.dataset.tipt)}</b>` : '') + esc(src.dataset.tip).replace(/\n/g, '<br>');
+  document.body.appendChild(b);
+  const W = innerWidth, H = innerHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+  const below = r.bottom + 10 + bh < H - 8 || r.top < bh + 18;
+  const x = Math.max(8, Math.min(W - bw - 8, r.left + r.width / 2 - bw / 2));
+  b.style.left = x + 'px'; b.style.top = (below ? Math.min(H - bh - 8, r.bottom + 10) : Math.max(8, r.top - bh - 10)) + 'px';
+  b.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, r.left + r.width / 2 - x)) + 'px'); b.classList.add(below ? 'down' : 'up');
+}
+function tipHide() { const o = $('tipbub'); if (o) o.remove(); }
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  const open = $('tipbub'), btn = e.target.closest('button, .btn, a, input');
+  const b = btn && !btn.classList.contains('ib') ? null : e.target.closest('.ib, .tiptap');   // .tiptap = ganze Kachel zeigt ihre Erklärung
+  if (!b || !b.dataset.tip) { if (open) tipHide(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (open && open._src === b) return tipHide();
+  tipShow(b); if (typeof Snd !== 'undefined') Snd.sfx(0);
+}, true);
+window.addEventListener('resize', tipHide);
+// Liste passt nicht auf den Bildschirm → in Seiten aufteilen (‹ 1/3 ›, auch per Wischen). Nur auf dem Handy.
+const pageMemo = {};
+function fitPage(box) {
+  const key = box.dataset.fit; if (!key) return;
+  box.nextElementSibling && box.nextElementSibling.classList.contains('pager') && box.nextElementSibling.remove();
+  const kids = [...box.children]; kids.forEach(k => k.style.display = '');
+  if (!isPhone() || !kids.length) { box.classList.remove('fit'); return; }
+  box.classList.add('fit');
+  const bar = h('div', 'pager', '<button type="button" class="btn pg-l" aria-label="Vorige Seite">‹</button><span></span><button type="button" class="btn pg-r" aria-label="Nächste Seite">›</button>');
+  box.after(bar);
+  const bottom = box.getBoundingClientRect().top + box.clientHeight;
+  let per = 0; for (const k of kids) { if (k.getBoundingClientRect().bottom <= bottom + 1) per++; else break; }
+  per = Math.max(1, per);
+  if (per >= kids.length) { bar.remove(); return; }
+  // ganze Zeilen im Raster: auf ein Vielfaches der Spaltenzahl kürzen
+  const cols = kids.filter(k => Math.abs(k.offsetTop - kids[0].offsetTop) < 2).length || 1;
+  if (per > cols) per -= per % cols;
+  const pages = Math.ceil(kids.length / per); let p = Math.min(pageMemo[key] || 0, pages - 1);
+  const L = bar.querySelector('.pg-l'), Rb = bar.querySelector('.pg-r');
+  const draw = () => { kids.forEach((k, i) => k.style.display = i >= p * per && i < (p + 1) * per ? '' : 'none'); bar.querySelector('span').textContent = `SEITE ${p + 1} / ${pages}`; L.classList.toggle('off', p === 0); Rb.classList.toggle('off', p === pages - 1); pageMemo[key] = p; };
+  const go = d => { const n = Math.max(0, Math.min(pages - 1, p + d)); if (n !== p) { p = n; draw(); if (typeof Snd !== 'undefined') Snd.sfx(8); } };
+  L.onclick = () => go(-1); Rb.onclick = () => go(1);
+  let sx = null; box.onpointerdown = e => { sx = e.clientX; }; box.onpointerup = e => { if (sx != null && Math.abs(e.clientX - sx) > 50) go(e.clientX < sx ? 1 : -1); sx = null; };
+  draw();
+}
+function runFits(root) { (root || document).querySelectorAll('[data-fit]').forEach(fitPage); }
+// nach dem Laden von Bildern/Schriften noch einmal messen (Höhen ändern sich)
+let refitT = 0; function refit(root) { clearTimeout(refitT); refitT = setTimeout(() => runFits(root), 350); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => runFits(root), 50)); }
+let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => runFits(), 200); });
+
 // ---------------- Daten ----------------
 let D = null, STORY = null; const IDX = {};
 function idx(list) { const m = {}; for (const x of list || []) m[x.id] = x; return m; }
@@ -63,7 +120,7 @@ const Snd = (() => {
 
 // ---------------- Bildschirme ----------------
 let screen = 'load';
-function show(name) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name)); screen = name; music(); }
+function show(name) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name)); screen = name; document.body.dataset.screen = name; if (typeof tipHide === 'function') tipHide(); music(); }
 function music() {
   if (st.meta) ['mute-game', 'mute-menu'].forEach(id => { const b = $(id); if (b) b.classList.toggle('mute-off', st.meta.settings.music <= .001); });
   if (screen === 'story') return; // Szene setzt die Stimmung
@@ -428,7 +485,7 @@ function bossIntro(force) {
 })();
 // Handy: Antippen der oberen Anzeige öffnet ein Feld mit allen Details (Boss-Regel, Linien, letzter Dreh, Erklärung)
 $('hud-stats').addEventListener('click', () => {
-  if (!st.hasRun || !matchMedia('(orientation: portrait) and (max-width: 900px)').matches || spinning) return;
+  if (!st.hasRun || !isPhone() || spinning) return;
   const r = R(), rule = st.bossOn ? bossText(r.boss.id) + (r.boss.extra ? ' + ' + bossText(r.boss.extra) : '') : '';
   openPanel('details', p => {
     p.appendChild(band(`Abschnitt ${r.ante}`, upper(blindName(r) || '')));
