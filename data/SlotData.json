@@ -1971,5 +1971,21 @@
                                  "f":  0.3
                              }
                },
-    "crates":  { "_info": "Kisten: Symbol-Kiste = alle freischaltbaren Symbole (keine Startsymbole), Gewichte je Seltenheit 0-3 in Prozent; Joker-Kiste = nur Joker der Seltenheit jokerRar (3 = legendaer). Duplikate geben Splitter, Kisten kosten Splitter.", "symWeights": [55, 25, 15, 5], "jokerRar": 3, "dupShardsSym": 1, "dupShardsJoker": 3, "costSym": 5, "costJoker": 15, "perBoss": 1, "perWin": 1 }
+    "crates":  { "_info": "Kisten: Symbol-Kiste = alle freischaltbaren Symbole (keine Startsymbole), Gewichte je Seltenheit 0-3 in Prozent; Joker-Kiste = nur Joker der Seltenheit jokerRar (3 = legendaer). Kosten in Manga Coins (costSym/costJoker); Duplikate geben Coins zurueck (Symbol dupShardsSym + 10 je Seltenheit, Joker dupShardsJoker).", "symWeights": [55, 25, 15, 5], "jokerRar": 3, "dupShardsSym": 10, "dupShardsJoker": 60, "costSym": 60, "costJoker": 180, "perBoss": 1, "perWin": 1 },
+    "progress":  { "_info": "Manga Coins und Freischaltstufen. Story-Level 1-24 (Kapitel x 3 Blinds). unlocks: ab welchem Story-Level eine Funktion frei ist.", "levelCoins": [10, 15, 30], "perChapter": 5, "chapterBonus": 50, "chapterStep": 10, "bossCoins": 5, "achCoins": 25, "shardToCoins": 12,
+                   "unlocks": { "coins": 1, "symCrates": 1, "collection": 1, "challenges": 3, "jokerCrates": 4, "legendSyms": 6, "endless": 9 } },
+    "challenges":  [
+        { "id": "spar", "name": "Sparfuchs", "desc": "Schaffe einen Blind mit mindestens 4 übrigen Drehs.", "stat": "flag:left4", "goal": 1, "coins": 40 },
+        { "id": "x2", "name": "Doppelt hält besser", "desc": "Schließe einen Blind mit dem doppelten Punktziel ab.", "stat": "flag:x2", "goal": 1, "coins": 50 },
+        { "id": "x5", "name": "Überflieger", "desc": "Schließe einen Blind mit dem fünffachen Punktziel ab.", "stat": "flag:x5", "goal": 1, "coins": 100 },
+        { "id": "nojoker", "name": "Ohne Joker", "desc": "Besiege einen Boss ganz ohne Joker.", "stat": "flag:purist", "goal": 1, "coins": 60 },
+        { "id": "boss10", "name": "Bossjäger II", "desc": "Besiege insgesamt 10 Bosse.", "stat": "bosses", "goal": 10, "coins": 60 },
+        { "id": "money100", "name": "Schatzkammer", "desc": "Habe 100 $ gleichzeitig.", "stat": "maxMoney", "goal": 100, "coins": 60 },
+        { "id": "lines7", "name": "Linienfeuer", "desc": "Triff 7 Gewinnlinien in einem Dreh.", "stat": "maxWin", "goal": 7, "coins": 80 },
+        { "id": "spin50k", "name": "Mega-Dreh", "desc": "Erziele 50.000 Punkte mit einem Dreh.", "stat": "bestSpin", "goal": 50000, "coins": 80 },
+        { "id": "crates10", "name": "Kistenknacker", "desc": "Öffne 10 Kisten.", "stat": "cratesOpened", "goal": 10, "coins": 50 },
+        { "id": "endless8", "name": "Endlos-Profi", "desc": "Erreiche im Endlos-Modus Abschnitt 8.", "stat": "endless_bestAnte", "goal": 8, "coins": 100 },
+        { "id": "wins3", "name": "Dreifacher Meister", "desc": "Gewinne 3 Runs.", "stat": "wins", "goal": 3, "coins": 120 },
+        { "id": "spins500", "name": "Dauerdreher", "desc": "Drehe insgesamt 500 Mal.", "stat": "spins", "goal": 500, "coins": 50 }
+    ]
 }

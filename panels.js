@@ -291,13 +291,14 @@ function progress(tab) {
     c.appendChild(g);
     c.appendChild(h('div', 'tiles', `<div class="tile"><div class="eyebrow">Höchster Abschnitt</div><div class="v red">${num((m.stats || {}).endless_bestAnte)}</div></div><div class="tile"><div class="eyebrow">Meiste Punkte</div><div class="v">${num((m.stats || {}).endless_bestScore)}</div></div><div class="tile"><div class="eyebrow">Größter Dreh</div><div class="v mint">${num((m.stats || {}).endless_bestSpin)}</div></div><div class="tile"><div class="eyebrow">Endlos-Runs</div><div class="v">${num((m.stats || {}).endless_runs)}</div></div>`));
   } else if (progTab === 'col') {
+    setTimeout(() => Tut.event('collection'), 0);
     const cats = h('div', 'tabs'); for (const [id, n] of [['joker', 'Joker'], ['kombo', 'Kombos'], ['sym', 'Symbole'], ['cons', 'Verbrauchskarten'], ['upg', 'Upgrades'], ['boss', 'Bosse']]) cats.appendChild(button(n, 'tab' + (colCat === id ? ' on' : ''), () => { colCat = id; progress('col'); }));
     c.appendChild(cats);
     const items = []; let known = 0;
     const entry = (art, ok, t, s, col) => `<div class="entry${ok ? '' : ' locked'}">${art ? `<img src="${art}">` : '<img src="art/Icons/lock.png">'}<div><div class="t" style="color:${col || 'inherit'}">${esc(t)}</div><div class="s">${esc(s)}</div></div></div>`;
     const lockText = l => { const a = IDX.achievements[l]; return a ? `Freischaltung „${a.name}“: ${a.desc}` : 'Gesperrt'; };
     // Joker als Kartenraster: entdeckt = Karte, unentdeckt = Silhouette, gesperrt = Schloss (antippen zeigt Details)
-    if (colCat === 'joker') for (let rr = 3; rr >= 0; rr--) for (const j of D.jokers) if (j.rar === rr) { const o = isOwned(j, unl), d = disc('joker', j.id); if (d) known++; const tip = !o ? 'Gesperrt · ' + rarName(j.rar) + '\n' + lockText(j.lock) : !d ? 'Unentdeckt · ' + rarName(j.rar) + '\nTaucht im Shop auf.' : j.name + ' · ' + rarName(j.rar) + '\n' + j.fx; items.push(`<div class="jtile ${!o ? 'lock' : !d ? 'silh' : 'ok'}" style="border-color:${d ? RAR[j.rar] : 'var(--line)'}" title="${esc(tip)}" data-tip="${esc(tip)}"><img src="${o ? `art/Jokers/${j.id}.png` : 'art/Icons/lock.png'}" loading="lazy"></div>`); }
+    if (colCat === 'joker') for (let rr = 3; rr >= 0; rr--) for (const j of D.jokers) if (j.rar === rr) { const o = isJokerOwned(j, unl), d = disc('joker', j.id); if (d) known++; const tip = !o ? 'Gesperrt · ' + rarName(j.rar) + '\n' + lockText(j.lock) : !d ? 'Unentdeckt · ' + rarName(j.rar) + '\nTaucht im Shop auf.' : j.name + ' · ' + rarName(j.rar) + '\n' + j.fx; items.push(`<div class="jtile ${!o ? 'lock' : !d ? 'silh' : 'ok'}" style="border-color:${d ? RAR[j.rar] : 'var(--line)'}" title="${esc(tip)}" data-tip="${esc(tip)}"><img src="${o ? `art/Jokers/${j.id}.png` : 'art/Icons/lock.png'}" loading="lazy"></div>`); }
     if (colCat === 'kombo') for (const j of D.jokers) { if (!j.combo || j.combo < j.id) continue; const pj = J(j.combo); if (!pj) continue; const a = disc('joker', j.id), b = disc('joker', pj.id); if (a && b) known++; const half = (d, ok) => ok ? `<div><img src="art/Jokers/${d.id}.png"><div style="font-size:11px;font-weight:800;color:${RAR[d.rar]}">${esc(d.name)}</div></div>` : '<div><div class="q">?</div><div class="faint" style="font-size:11px">???</div></div>'; items.push(`<div class="combo-card${a && b ? ' done' : ''}"><div class="pair">${half(j, a)}<b style="font-family:Bangers;font-size:26px;color:${a && b ? 'var(--red)' : 'var(--faint)'}">+</b>${half(pj, b)}</div><div style="font-size:11px;margin-top:6px" class="${a && b ? 'red' : 'muted'}">${a && b ? esc(j.comboFx) : a || b ? 'Ein Partner fehlt noch. Er taucht im Shop häufiger auf, wenn du den anderen hast.' : 'Unentdeckte Kombo'}</div></div>`); }
     if (colCat === 'sym') for (const s of D.symbols) { const o = isOwned(s, unl), d = disc('sym', s.id); if (d) known++; items.push(!o ? entry(null, false, 'Gesperrtes Symbol', lockText(s.lock)) : !d ? entry(null, false, 'Unentdecktes Symbol', 'Verfügbar, erscheint im Shop.') : entry(`art/Symbols/${s.id}.png`, true, `${s.name} · ${s.chips} Chips`, s.fx, RAR[s.rar])); }
     if (colCat === 'cons') for (const cd of D.cards) { const d = disc('cons', cd.id); if (d) known++; items.push(d ? entry(`art/Icons/${cd.id}.png`, true, cd.name, cd.fx, RAR[cd.rar]) : entry(null, false, 'Unentdeckte Karte', 'Erscheint im Shop.')); }
@@ -355,25 +356,25 @@ function toggleMusic() { const s = M().settings; if (s.music > .001) { lastMusic
 // Bekommen: Symbol-Kiste je besiegtem Boss, Joker-Kiste je gewonnenem Run. Duplikate geben Splitter, Kisten kosten Splitter.
 function crateCfg() { return Object.assign({ symWeights: [55, 25, 15, 5], jokerRar: 3, costSym: 5, costJoker: 15 }, D.crates || {}); }
 function crateCount(type) { const s = (M() && M().stats) || {}; return Math.max(0, Math.round(s[type === 'joker' ? 'crateJoker' : 'crateSym'] || 0)); }
-function crateShards() { const s = (M() && M().stats) || {}; return Math.max(0, Math.round(s.shards || 0)); }
-function cratePool(type) { const c = crateCfg(); return type === 'joker' ? D.jokers.filter(j => j.rar === c.jokerRar) : D.symbols.filter(s => s.lock); }
-function crateOwned(type) { const unl = M().unlocked || []; return cratePool(type).filter(it => isOwned(it, unl)).length; }
+function crateShards() { return Math.max(0, Math.round((st.prog || {}).coins || 0)); }   // Kisten kosten Manga Coins
+function cratePool(type) { const c = crateCfg(), F = (st.prog || {}).features || {}; return type === 'joker' ? D.jokers.filter(j => j.rar === c.jokerRar) : D.symbols.filter(s => s.lock && (s.rar < 3 || F.legendSyms)); }
+function crateOwned(type) { const unl = M().unlocked || []; return cratePool(type).filter(it => type === 'joker' ? isJokerOwned(it, unl) : isOwned(it, unl)).length; }
 function crateBox(type, big) { return `<div class="crate ${type}${big ? ' big' : ''}"><div class="lid"></div><div class="body"><span>${type === 'joker' ? 'J' : '★'}</span></div></div>`; }
 function openCrates() {
   openPanel('crates', p => {
     const c = crateCfg(), sh = crateShards();
     p.appendChild(band('Freischalten', 'KISTEN'));
-    p.appendChild(h('p', 'muted', 'Jede Kiste schaltet einen Gegenstand dauerhaft frei. Neue Symbole tauchen danach im Shop auf, neue Joker im Joker-Angebot. Doppelte geben Splitter, aus Splittern werden neue Kisten.'));
-    p.appendChild(h('div', 'shards', `<b>${sh}</b> Splitter`));
+    p.appendChild(h('p', 'muted', 'Jede Kiste schaltet einen Gegenstand dauerhaft frei. Neue Symbole tauchen danach im Shop auf, neue Joker im Joker-Angebot. Kisten kaufst du mit Manga Coins, doppelte Gegenstände geben Coins zurück.'));
+    p.appendChild(h('div', 'shards', `<span class="coin">C</span><b>${num(sh)}</b> Manga Coins`));
     const g = h('div', 'crate-grid');
     for (const type of ['sym', 'joker']) {
-      const n = crateCount(type), pool = cratePool(type), own = crateOwned(type), cost = type === 'joker' ? c.costJoker : c.costSym;
+      const n = crateCount(type), pool = cratePool(type), own = crateOwned(type), cost = type === 'joker' ? c.costJoker : c.costSym, F = (st.prog || {}).features || {}, open = type === 'joker' ? F.jokerCrates : F.symCrates;
       const info = type === 'joker' ? `Nur legendäre Joker · ${own}/${pool.length} freigeschaltet. Bevorzugt Joker, die du noch nicht hast.`
         : `${pool.length} freischaltbare Symbole · ${own}/${pool.length} freigeschaltet.<br>Chance: Gewöhnlich ${c.symWeights[0]} % · Ungewöhnlich ${c.symWeights[1]} % · Selten ${c.symWeights[2]} % · Legendär ${c.symWeights[3]} %`;
-      const card = h('div', 'ink-panel crate-card', `${crateBox(type)}<div class="ct">${type === 'joker' ? 'JOKER-KISTE' : 'SYMBOL-KISTE'}</div><div class="cn">${n} vorhanden</div><div class="ci">${info}</div><div class="cw muted">${type === 'joker' ? 'Bekommst du für jeden gewonnenen Run.' : 'Bekommst du für jeden besiegten Boss.'}</div>`);
+      const card = h('div', 'ink-panel crate-card', `${crateBox(type)}<div class="ct">${type === 'joker' ? 'JOKER-KISTE' : 'SYMBOL-KISTE'}</div><div class="cn">${n} vorhanden</div><div class="ci">${info}</div><div class="cw muted">${open ? 'Gratis-Kisten gibt es für jedes abgeschlossene Kapitel.' : '🔒 Kaufen ab ' + levelName(((st.prog || {}).unlockAt || {})[type === 'joker' ? 'jokerCrates' : 'symCrates'])}</div>`);
       const rb = h('div', 'rowbtns');
-      rb.appendChild(button(n ? 'ÖFFNEN' : 'Keine Kiste', 'primary grow', () => crateOpen(type), !n, 'Keine Kiste vorhanden. ' + (type === 'joker' ? 'Gewinne einen Run' : 'Besiege einen Boss') + ' oder kaufe eine mit Splittern.'));
-      rb.appendChild(button(`Kaufen · ${cost} Splitter`, '', () => { cmd({ op: 'buyCrate', type }); if (st.res.ok) { Snd.sfx(1); autosave(true); openCrates(); } }, sh < cost, `Du brauchst ${cost} Splitter (du hast ${sh}).`));
+      rb.appendChild(button(n ? 'ÖFFNEN' : 'Keine Kiste', 'primary grow', () => crateOpen(type), !n, 'Keine Kiste vorhanden. Kaufe eine mit Manga Coins oder schließe ein Kapitel ab.'));
+      rb.appendChild(button(`Kaufen · ${cost} Coins`, '', () => { cmd({ op: 'buyCrate', type }); if (st.res.ok) { Snd.sfx(1); autosave(true); openCrates(); } }, !open || sh < cost, !open ? 'Noch gesperrt.' : `Du brauchst ${cost} Manga Coins (du hast ${sh}).`));
       card.appendChild(rb); g.appendChild(card);
     }
     p.appendChild(g);
@@ -393,10 +394,121 @@ function crateOpen(type) {
     rev.innerHTML = `<div class="rv-card" style="border-color:${RAR[r.rar]}"><img src="${isJ ? 'art/Jokers/' : 'art/Symbols/'}${r.id}.png"></div>
       <div class="rv-tag" style="background:${RAR[r.rar]}">${esc(rarName(r.rar))} · ${isJ ? 'Joker' : 'Symbol'}</div>
       <div class="rv-name">${esc(d ? d.name : r.id)}</div><div class="rv-fx">${esc(d ? (isJ ? d.fx : d.chips + ' Chips. ' + d.fx) : '')}</div>
-      <div class="rv-new ${r.dup ? 'dup' : ''}">${r.dup ? `SCHON VORHANDEN · +${r.shards} SPLITTER` : 'NEU FREIGESCHALTET!'}</div>`;
+      <div class="rv-new ${r.dup ? 'dup' : ''}">${r.dup ? `SCHON VORHANDEN · +${r.shards} MANGA COINS` : 'NEU FREIGESCHALTET!'}</div>`;
     const rb = h('div', 'rowbtns'); rb.style.justifyContent = 'center';
     if (crateCount(type)) rb.appendChild(button('Nächste öffnen', 'primary', () => crateOpen(type)));
     rb.appendChild(button('Zurück zu den Kisten', '', () => openCrates()));
     p.appendChild(rb);
   });
 }
+
+// ---------------- Fortschritt: Manga Coins, Level, Freischaltungen, Herausforderungen ----------------
+const FEAT_NAME = { coins: 'Manga Coins', symCrates: 'Symbol-Kisten', collection: 'Sammlung & Fortschritt', challenges: 'Herausforderungen', jokerCrates: 'Joker-Kisten', legendSyms: 'Legendäre Symbole in Kisten', endless: 'Endlos-Modus' };
+function levelName(l) { if (l <= 0) return 'dem Tutorial'; const c = Math.floor((l - 1) / 3) + 1, b = (l - 1) % 3 + 1; return `Kapitel ${c} · Level ${b}`; }
+function curLevel() { const L = (st.prog || {}).levels || 0; return Math.min(24, L + 1); }
+function isJokerOwned(j, unl) { return j.rar === crateCfg().jokerRar ? unl.includes('#' + j.id) : isOwned(j, unl); }
+function nextUnlock() { const P = st.prog || {}, ua = P.unlockAt || {}; let best = null; for (const f in ua) if (!(P.features || {})[f] && FEAT_NAME[f] && (!best || ua[f] < ua[best])) best = f; return best ? { f: best, name: FEAT_NAME[best], at: ua[best] } : null; }
+function renderMenuProgress() {
+  const P = st.prog || {}, L = P.levels || 0, cl = curLevel(), ch = Math.floor((cl - 1) / 3) + 1, lv = (cl - 1) % 3 + 1;
+  const pct = Math.round(L / 24 * 100), nx = nextUnlock(), open = (P.challenges || []).filter(c => !c.done).length;
+  const foot = $('menu-foot'); foot.className = 'mprog ink-panel';
+  foot.innerHTML = `<div class="mp-head"><span>${P.tutDone ? (L >= 24 ? 'STORY ABGESCHLOSSEN' : `KAPITEL ${ch} · LEVEL ${lv}/3`) : 'TUTORIAL'}</span><b>${pct} %</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="mp-grid"><div><span class="coin">C</span><b>${num(P.coins || 0)}</b> Manga Coins</div><div><b>${P.symOwned || 0}</b>/${D.symbols.length} Symbole</div><div><b>${P.jokerOwned || 0}</b>/${D.jokers.length} Joker</div><div>${(P.features || {}).challenges ? `<b>${open}</b> Herausforderungen offen` : 'Herausforderungen 🔒'}</div></div>
+    <div class="mp-next">${nx ? `Nächste Freischaltung: <b>${esc(nx.name)}</b> nach ${levelName(nx.at)}` : 'Alles freigeschaltet!'}</div>`;
+  foot.onclick = () => openProgressInfo();
+}
+function openProgressInfo() {
+  openPanel('proginfo', p => {
+    const P = st.prog || {}, ua = P.unlockAt || {}, F = P.features || {};
+    p.appendChild(band('Dein Weg', 'FORTSCHRITT'));
+    p.appendChild(h('p', 'muted', 'Jedes Story-Level gibt beim ersten Abschluss Manga Coins, jedes Kapitel einen Bonus und eine Gratis-Kiste. Mit Coins öffnest du Kisten und schaltest Symbole und legendäre Joker frei.'));
+    const rows = Object.keys(FEAT_NAME).sort((a, b) => ua[a] - ua[b]).map(f => `<div class="fu-row ${F[f] ? 'ok' : ''}"><span>${F[f] ? '✔' : '🔒'}</span><b>${esc(FEAT_NAME[f])}</b><i>${F[f] ? 'freigeschaltet' : 'nach ' + levelName(ua[f])}</i></div>`).join('');
+    p.appendChild(h('div', 'fu-list', `<div class="eyebrow">Freischaltungen</div>${rows}`));
+    if (F.challenges) p.appendChild(challengeList());
+    else p.appendChild(h('p', 'muted', `Herausforderungen werden nach ${levelName(ua.challenges)} freigeschaltet.`));
+  });
+}
+function challengeList() {
+  const P = st.prog || {}, box = h('div', 'chg-list', '<div class="eyebrow">Herausforderungen</div>');
+  for (const c of (D.challenges || [])) { const s = (P.challenges || []).find(x => x.id === c.id) || {}; const pr = Math.min(1, (s.prog || 0) / (c.goal || 1));
+    box.appendChild(h('div', 'chg' + (s.done ? ' done' : ''), `<div class="chg-t"><b>${esc(c.name)}</b><span class="coin">C</span>${c.coins}</div><div class="chg-d">${esc(c.desc)}</div><div class="bar"><i style="width:${Math.round(pr * 100)}%"></i></div><div class="chg-s">${s.done ? 'ERLEDIGT' : c.goal > 1 ? `${num(Math.min(s.prog || 0, c.goal))} / ${num(c.goal)}` : 'offen'}</div>`)); }
+  return box;
+}
+// ---- Ereignisse aus dem Spielkern → Banner/Animationen ----
+const ProgFx = (() => {
+  const q = []; let busy = false;
+  function show(kind, title, sub, cls) { q.push({ kind, title, sub, cls }); if (!busy) next(); }
+  function next() {
+    const it = q.shift(); if (!it) { busy = false; return; } busy = true;
+    const el = h('div', 'pbanner ' + (it.cls || ''), `<div class="pb-burst"></div><div class="pb-in"><div class="pb-k">${esc(it.kind)}</div><div class="pb-t">${esc(it.title)}</div>${it.sub ? `<div class="pb-s">${esc(it.sub)}</div>` : ''}</div>`);
+    document.body.appendChild(el); Snd.sfx(it.cls === 'big' ? 11 : 1);
+    const dur = it.cls === 'big' ? 3200 : 2200;
+    let gone = false; const fin = () => { if (gone) return; gone = true; el.remove(); next(); };
+    el.onclick = fin;
+    setTimeout(() => { el.classList.add('out'); setTimeout(fin, 300); }, dur);
+  }
+  return { handle(events) {
+    let coins = 0;
+    for (const e of events) {
+      const [k, a, b] = e.split(':');
+      if (k === 'coins') coins += +a;
+      else if (k === 'level') show('LEVEL GESCHAFFT', levelName(+a), (+a < 24 ? 'Weiter mit ' + levelName(+a + 1) : 'Story abgeschlossen!'));
+      else if (k === 'chapter') show('KAPITEL ABGESCHLOSSEN', `Kapitel ${a}`, `Bonus: ${b === 'joker' ? 'Joker-Kiste' : 'Symbol-Kiste'} gratis!`, 'big');
+      else if (k === 'unlock') show('NEU FREIGESCHALTET', FEAT_NAME[a] || a, 'Zu finden im Hauptmenü', 'big');
+      else if (k === 'chg') { const c = (D.challenges || []).find(x => x.id === a); show('HERAUSFORDERUNG GESCHAFFT', c ? c.name : a, c ? `+${c.coins} Manga Coins` : ''); }
+    }
+    if (coins > 0 && ((st.prog || {}).features || {}).coins !== false) coinPop(coins);
+  } };
+})();
+function coinPop(n) { const el = h('div', 'coinpop', `<span class="coin">C</span>+${num(n)}`); document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
+
+// ---------------- Tutorial (15 Schritte, jeder zählt erst nach der echten Aktion) ----------------
+const Tut = (() => {
+  const S = [
+    { t: 'Die Slotmaschine', x: 'Das ist dein Automat: drei Walzen voller Symbole. Treffer auf den Gewinnlinien bringen Punkte.', on: 'game', hl: '#reels', next: true },
+    { t: 'Erster Dreh', x: 'Tippe auf DREHEN und lass die Walzen laufen.', on: 'game', hl: '#spin-btn', done: o => o.op === 'spin' },
+    { t: 'Symbole und Punkte', x: 'Jedes Symbol hat Chips. Bei einem Treffer gilt: Chips × Mult = Punkte. Die Rechnung siehst du unter den Walzen.', on: 'game', hl: '#status', next: true },
+    { t: 'Gewinnkombinationen', x: 'Drei gleiche Symbole auf einer aktiven Linie zählen dreifach, zwei nebeneinander einfach. Weitere Linien kaufst du im Shop.', on: 'game', hl: '#reels', next: true },
+    { t: 'Das Rundenziel', x: 'Oben stehen Punktziel und übrige Drehs. Erreiche das Ziel, bevor die Drehs ausgehen.', on: 'game', hl: '#hud-stats', next: true },
+    { t: 'Erste Runde schaffen', x: 'Dreh weiter, bis du das Punktziel erreichst. Dann ist das erste Level geschafft.', on: 'game', hl: '#spin-btn', done: () => st.hasRun && R().phase === 'shop' },
+    { t: 'Das Joker-System', x: 'Willkommen im Shop! Joker wirken dauerhaft auf jeden Dreh: mehr Chips, mehr Mult, besondere Effekte.', on: 'shop', next: true },
+    { t: 'Dein erster Joker', x: 'Kaufe einen Joker. Er erscheint rechts in deiner Joker-Leiste.', on: 'shop', hl: '.item:has(.kind)', done: () => st.hasRun && R().jokers.length > 0 },
+    { t: 'Symbole sammeln', x: 'Kaufe jetzt ein Symbol. Es kommt in dein Inventar, im Editor setzt du es auf die Walzen.', on: 'shop', done: (o, s0) => st.hasRun && invCount() > s0 },
+    { t: 'Story-Belohnung', x: 'Für jedes geschaffte Story-Level bekommst du einmalig Manga Coins. Deine ersten Coins hast du schon!', on: 'any', next: true },
+    { t: 'Manga Coins', x: 'Manga Coins sind deine dauerhafte Währung. Damit kaufst du Kisten mit neuen Symbolen und Jokern. Als Geschenk bekommst du jetzt eine Symbol-Kiste!', on: 'any', next: true, enter: () => cmd({ op: 'tutCrate' }) },
+    { t: 'Erste Kiste öffnen', x: 'Tippe oben auf MENÜ und dann auf KISTEN. Öffne dort deine Symbol-Kiste. Dein Run bleibt gespeichert.', on: 'any', hl: '.menu-btn', done: o => o.op === 'openCrate' && st.res && st.res.ok },
+    { t: 'Neuer Gegenstand', x: 'Neu freigeschaltet! Das Symbol gehört dir jetzt dauerhaft und taucht ab sofort im Shop auf.', on: 'any', next: true },
+    { t: 'Die Sammlung', x: 'Öffne im Hauptmenü FORTSCHRITT und dort die Sammlung. Hier siehst du alles, was du freigeschaltet hast.', on: 'any', done: o => o.op === '#collection' },
+    { t: 'Neues verwenden', x: 'Zurück in den Story-Modus: Kaufe im Shop ein Symbol oder setze im Editor ein Symbol aus dem Inventar auf deine Walzen.', on: 'any', done: (o, s0) => (o.op === 'buy' && st.hasRun && invCount() > s0) || (o.op === 'editPlace' && st.res && st.res.ok) },
+  ];
+  let base = 0, hl = null, lastStep = -1;
+  const invCount = () => { const inv = (st.hasRun && R().inv) || {}; return Array.isArray(inv) ? inv.reduce((a, x) => a + (x[1] || 0), 0) : Object.values(inv).reduce((a, b) => a + b, 0); };
+  const active = () => st.prog && !st.prog.tutDone && Core;
+  const step = () => (st.prog && st.prog.tutStep) || 0;
+  function go(n) {
+    if (n >= S.length) { cmd({ op: 'tutorial', step: S.length, done: true }); autosave(true); ProgFx && ProgFx.handle(['unlock:story']); toast('Tutorial geschafft! Viel Spaß beim Freischalten.'); render(); return; }
+    cmd({ op: 'tutorial', step: n }); autosave(); base = invCount(); if (S[n].enter) S[n].enter(); render();
+  }
+  function where() { const ov = !$('overlay').classList.contains('hidden'); if (ov && panelKind === 'shop') return 'shop'; return screen; }
+  function render() {
+    let box = $('tut'); if (!active()) { if (box) box.remove(); clearHl(); return; }
+    const n = step(), s = S[n]; if (!s) return;
+    if (n !== lastStep) { lastStep = n; base = invCount(); }
+    const w = where(), show = s.on === 'any' ? (w !== 'login' && w !== 'load' && w !== 'story') : s.on === 'shop' ? w === 'shop' : (w === 'game' && $('overlay').classList.contains('hidden'));
+    if (!box) { box = h('div', 'tutbox'); box.id = 'tut'; document.body.appendChild(box); }
+    box.classList.toggle('hidden', !show);
+    const key = n + '|' + show + '|' + w; if (box.dataset.k === key) return; box.dataset.k = key;
+    box.innerHTML = `<div class="tut-top"><span class="tut-n">TUTORIAL ${n + 1}/${S.length}</span><a class="tut-skip">Überspringen</a></div><div class="tut-t">${esc(s.t)}</div><div class="tut-x">${esc(s.x)}</div><div class="tut-dots">${S.map((_, i) => `<i class="${i < n ? 'ok' : i === n ? 'cur' : ''}"></i>`).join('')}</div>${s.next ? '<button class="btn primary tut-next">WEITER</button>' : '<div class="tut-wait">Führe die Aktion aus, dann geht es weiter.</div>'}`;
+    const nb = box.querySelector('.tut-next'); if (nb) nb.onclick = () => { Snd.sfx(0); go(n + 1); };
+    box.querySelector('.tut-skip').onclick = () => confirmBox('Tutorial überspringen?', 'Du kannst trotzdem alles normal spielen. Die Story-Freischaltungen kommen wie gewohnt mit deinem Fortschritt.', () => { cmd({ op: 'tutorial', done: true }); autosave(true); render(); if (screen === 'menu') menu(); });
+    clearHl(); if (show && s.hl) { const el = document.querySelector(s.hl); if (el) { el.classList.add('tut-hl'); hl = el; } }
+  }
+  function clearHl() { if (hl) hl.classList.remove('tut-hl'); hl = null; }
+  function onCmd(o) {
+    if (!active() || !o || o.op === 'tutorial' || o.op === 'tutCrate') return;
+    const n = step(), s = S[n]; if (s && s.done && s.done(o, base)) go(n + 1); else setTimeout(render, 0);
+  }
+  setInterval(() => { if (active()) render(); else if ($('tut')) render(); }, 600);
+  return { onCmd, render, event(name) { onCmd({ op: '#' + name }); } };
+})();

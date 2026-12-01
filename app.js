@@ -26,8 +26,9 @@ const isOwned = (it, unl) => isOpen(it.lock, unl) || unl.includes('#' + it.id); 
 
 // ---------------- Spielkern ----------------
 let Core = null, st = {};
-function cmd(o) { st = JSON.parse(Core.cmd(JSON.stringify(o), Date.now())); for (const t of st.toasts || []) toast(t); return st; }
-function state() { st = JSON.parse(Core.state()); return st; }
+function progEvents() { try { if (st.prog && st.prog.events && st.prog.events.length) ProgFx.handle(st.prog.events); } catch (e) {} }
+function cmd(o) { st = JSON.parse(Core.cmd(JSON.stringify(o), Date.now())); for (const t of st.toasts || []) toast(t); progEvents(); if (typeof Tut !== 'undefined') Tut.onCmd(o); return st; }
+function state() { st = JSON.parse(Core.state()); progEvents(); return st; }
 const R = () => st.run, M = () => st.meta;
 let saveTimer = 0;
 function autosave(now) { clearTimeout(saveTimer); const go = () => Api.save(JSON.parse(Core.bundle())); if (now) go(); else saveTimer = setTimeout(go, 1200); }
@@ -116,18 +117,25 @@ function menu() {
   const box = $('menu-buttons'); box.innerHTML = '';
   const btn = (n, label, hot, fn) => { const b = h('div', 'mbtn' + (hot ? ' hot' : ''), `<span class="num">${n}</span><span class="lbl">${label}</span>`); b.onclick = () => { Snd.sfx(0); fn(); }; box.appendChild(b); return b; };
   const sub = (html) => { const s = h('div', 'msub', html); box.appendChild(s); return s; };
-  btn('01', 'STORY-MODUS', true, () => startMode('story', !saves.story));
+  btn('01', (st.prog && !st.prog.tutDone) ? 'STORY-MODUS · TUTORIAL' : 'STORY-MODUS', true, () => startMode('story', !saves.story));
   if (saves.story) { const s = sub(`<span class="caption">WEITERLESEN · KAPITEL ${saves.story.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neue Geschichte?', 'Der laufende Story-Run geht verloren.', () => startMode('story', true)); const c = s.querySelector('.caption'); c.style.cursor = 'pointer'; c.onclick = () => { Snd.sfx(0); startMode('story', false); }; }
-  btn('02', 'ENDLOSMODUS', false, () => startMode('endless', !saves.endless));
-  if (saves.endless) { const s = sub(`<span class="caption cyan">WEITERSPIELEN · ABSCHNITT ${saves.endless.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neuer Endlos-Run?', 'Der laufende Endlos-Run geht verloren.', () => startMode('endless', true)); const c = s.querySelector('.caption'); c.style.cursor = 'pointer'; c.onclick = () => { Snd.sfx(0); startMode('endless', false); }; }
-  else if (m.stats && m.stats.endless_bestAnte) sub(`<span class="caption cyan">REKORD: ABSCHNITT ${m.stats.endless_bestAnte} · ${num(m.stats.endless_bestScore)} PUNKTE</span>`);
+  const P = st.prog || { features: {}, unlockAt: {} }, F = P.features || {}, tutOn = !P.tutDone, ts = P.tutStep || 0;
+  const lockLbl = f => `ab ${levelName(P.unlockAt[f] || 0)}`;
+  const locked = (n, label, f) => { const b = btn(n, `${label} · 🔒`, false, () => toast(`${label.split(' ·')[0]} wird ${lockLbl(f)} freigeschaltet.`)); b.classList.add('locked'); return b; };
+  if (F.endless) {
+    btn('02', 'ENDLOSMODUS', false, () => startMode('endless', !saves.endless));
+    if (saves.endless) { const s = sub(`<span class="caption cyan">WEITERSPIELEN · ABSCHNITT ${saves.endless.ante}</span><a>Neu beginnen</a>`); s.querySelector('a').onclick = () => confirmBox('Neuer Endlos-Run?', 'Der laufende Endlos-Run geht verloren.', () => startMode('endless', true)); const c = s.querySelector('.caption'); c.style.cursor = 'pointer'; c.onclick = () => { Snd.sfx(0); startMode('endless', false); }; }
+    else if (m.stats && m.stats.endless_bestAnte) sub(`<span class="caption cyan">REKORD: ABSCHNITT ${m.stats.endless_bestAnte} · ${num(m.stats.endless_bestScore)} PUNKTE</span>`);
+  } else locked('02', 'ENDLOSMODUS', 'endless');
   const nAch = (m.unlocked || []).filter(u => IDX.achievements[u]).length;
-  btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, false, () => progress('story'));
+  if (F.collection || (tutOn && ts >= 13)) btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, tutOn && ts === 13, () => progress(tutOn && ts === 13 ? 'col' : 'story'));
+  else locked('03', 'FORTSCHRITT & SAMMLUNG', 'collection');
   const nCr = crateCount('sym') + crateCount('joker');
-  btn('04', nCr ? `KISTEN · ${nCr} ZU ÖFFNEN` : 'KISTEN', nCr > 0, () => openCrates());
+  if (F.symCrates || (tutOn && ts >= 11)) btn('04', nCr ? `KISTEN · ${nCr} ZU ÖFFNEN` : 'KISTEN', nCr > 0, () => openCrates());
+  else locked('04', 'KISTEN', 'symCrates');
   btn('05', 'EINSTELLUNGEN', false, () => { openSettings(); });
   btn('06', 'ABMELDEN', false, () => logout());
-  $('menu-foot').innerHTML = `<span class="caption red">BOSSE BESIEGT: ${(m.stats && m.stats.bossWins) || 0}</span><span class="caption">${(m.stats && m.stats.runs) || 0} RUNS</span>`;
+  renderMenuProgress(); document.body.classList.toggle('tut-done', !!(st.prog && st.prog.tutDone));
   menuReels();
 }
 let menuAnim = 0, menuGrid = [];
@@ -161,7 +169,7 @@ function renderGame() {
   if (!st.hasRun) return;
   const r = R(), tgt = st.target;
   const bossRule = st.bossOn ? bossText(r.boss.id) + (r.boss.extra ? ' + ' + bossText(r.boss.extra) : '') : (r.bi < 2 && r.nextBoss ? 'Boss dieses Abschnitts: ' + (BOSS(r.nextBoss) || {}).name : '');
-  $('hud-stats').innerHTML = `<span class="stat-label">${r.ante > D.constants.finalAnte ? 'ENDLOS · ABSCHNITT ' + r.ante : 'ABSCHNITT ' + r.ante + ' VON ' + D.constants.finalAnte}</span>
+  $('hud-stats').innerHTML = `<span class="stat-label">${st.kind === 'story' ? `KAPITEL ${r.ante} · LEVEL ${r.bi + 1}/3` : r.ante > D.constants.finalAnte ? 'ENDLOS · ABSCHNITT ' + r.ante : 'ABSCHNITT ' + r.ante + ' VON ' + D.constants.finalAnte}</span>
     <div class="blind-name" style="color:${r.bi === 2 ? 'var(--coral)' : 'var(--ink)'}">${esc(blindName(r))}</div><div class="boss-rule">${esc(bossRule)}</div>
     <div style="margin-top:10px"><span class="stat-label">PUNKTE</span></div><div><span class="score-big" id="score-big">${num(shownScore())}</span><span class="score-target">/ ${num(tgt)}</span></div>
     <div class="bar"><i id="score-bar" style="width:${Math.min(100, shownScore() / Math.max(1, tgt) * 100)}%"></i></div>
