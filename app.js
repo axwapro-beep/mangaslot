@@ -20,6 +20,7 @@ function idx(list) { const m = {}; for (const x of list || []) m[x.id] = x; retu
 const J = id => IDX.jokers[id], SYM = id => IDX.symbols[id], CARD = id => IDX.cards[id], LINE = id => IDX.lines[id], UPG = id => IDX.upgrades[id], BOSS = id => IDX.bosses[id], MODE = id => IDX.modes[id];
 const rarName = r => (D.rarities[Math.max(0, Math.min(3, r))] || {}).n || '';
 const isOpen = (lock, unl) => !lock || unl.includes(lock);
+const isOwned = (it, unl) => isOpen(it.lock, unl) || unl.includes('#' + it.id);   // auch per Kiste freigeschaltet
 
 // ---------------- Spielkern ----------------
 let Core = null, st = {};
@@ -120,8 +121,10 @@ function menu() {
   else if (m.stats && m.stats.endless_bestAnte) sub(`<span class="caption cyan">REKORD: ABSCHNITT ${m.stats.endless_bestAnte} · ${num(m.stats.endless_bestScore)} PUNKTE</span>`);
   const nAch = (m.unlocked || []).filter(u => IDX.achievements[u]).length;
   btn('03', `FORTSCHRITT · ${nAch}/${D.achievements.length}`, false, () => progress('story'));
-  btn('04', 'EINSTELLUNGEN', false, () => { openSettings(); });
-  btn('05', 'ABMELDEN', false, () => logout());
+  const nCr = crateCount('sym') + crateCount('joker');
+  btn('04', nCr ? `KISTEN · ${nCr} ZU ÖFFNEN` : 'KISTEN', nCr > 0, () => openCrates());
+  btn('05', 'EINSTELLUNGEN', false, () => { openSettings(); });
+  btn('06', 'ABMELDEN', false, () => logout());
   $('menu-foot').innerHTML = `<span class="caption red">BOSSE BESIEGT: ${(m.stats && m.stats.bossWins) || 0}</span><span class="caption">${(m.stats && m.stats.runs) || 0} RUNS</span>`;
   menuReels();
 }
@@ -373,7 +376,7 @@ function onBlindResolved(end, prev) {
     if (prev.wasStory) return playScenes([`ch${prev.ante}_defeat`], summaryScreen);
     return summaryScreen();
   }
-  if ((end === 1 || end === 3) && prev.bi === 2) Snd.sfx(11);
+  if ((end === 1 || end === 3) && prev.bi === 2) { Snd.sfx(11); setTimeout(() => toast('+1 Symbol-Kiste! Öffnen im Hauptmenü unter „Kisten“'), 1800); if (prev.ante === D.constants.finalAnte) setTimeout(() => toast('Run gewonnen: +1 Joker-Kiste!'), 4200); }
   if ((end === 1 || end === 3) && prev.wasStory && prev.bi === 2) {
     if (prev.ante >= D.constants.finalAnte) return playScenes([`ch${prev.ante}_outro`, 'epilog'], () => { cmd({ op: 'endRun' }); autosave(true); summaryScreen(); }, false);
     toast(`Kapitel ${prev.ante} abgeschlossen!`); return playScenes([`ch${prev.ante}_outro`], enterGame);

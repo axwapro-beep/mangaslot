@@ -1970,5 +1970,6 @@
                                  "n":  "Turbo",
                                  "f":  0.3
                              }
-               }
+               },
+    "crates":  { "_info": "Kisten: Symbol-Kiste = alle freischaltbaren Symbole (keine Startsymbole), Gewichte je Seltenheit 0-3 in Prozent; Joker-Kiste = nur Joker der Seltenheit jokerRar (3 = legendaer). Duplikate geben Splitter, Kisten kosten Splitter.", "symWeights": [55, 25, 15, 5], "jokerRar": 3, "dupShardsSym": 1, "dupShardsJoker": 3, "costSym": 5, "costJoker": 15, "perBoss": 1, "perWin": 1 }
 }
