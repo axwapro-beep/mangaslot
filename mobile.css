@@ -286,3 +286,14 @@
   .pk-crates .crate-card .rowbtns { flex-direction: row; } .pk-crates .crate-card .rowbtns .btn { min-height: 34px; }
   .pk-crates .crate-card .cw { display: none; }
 }
+
+
+/* =========================================================
+   APP-MODUS (vom Home-Bildschirm, 2026-12-01): kein Gummiband, keine Lupe/Kontextmenüs, Statusleiste lesbar
+   ========================================================= */
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-touch-callout: none; }
+img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.panel, .summary, .progress-body, #prog-content, .page { overscroll-behavior: contain; }
+input, textarea { -webkit-touch-callout: default; }
+/* Statusleiste (Uhr/Akku, weiß) liegt über dem Spiel → schwarzes Tuscheband dahinter */
+html.app body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: var(--ink); z-index: 1000; pointer-events: none; }

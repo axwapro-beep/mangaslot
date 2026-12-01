@@ -160,7 +160,10 @@ function loginScreen() {
 }
 async function enterAccount() {
   show('load'); $('load-msg').textContent = 'Lade Spielstand …';
-  try { const b = await Api.load(); Core.load(b ? JSON.stringify(b) : '{}'); } catch (e) { toast('Spielstand konnte nicht geladen werden: ' + e.message); Core.load('{}'); }
+  try { const b = await Api.load(); Core.load(b ? JSON.stringify(b) : '{}'); } catch (e) {
+    toast(Api.blocked && !navigator.onLine ? 'Offline: Dein Spielstand wird geladen, sobald wieder Internet da ist.' : 'Spielstand konnte nicht geladen werden: ' + e.message); Core.load('{}');
+    if (Api.blocked) addEventListener('online', () => { if (Api.blocked && Api.loggedIn) enterAccount(); }, { once: true });   // nichts überschreiben, sobald möglich richtig laden
+  }
   state(); menu();
 }
 async function logout() { autosave(true); await Api.logout(); Core.load('{}'); state(); loginScreen(); }

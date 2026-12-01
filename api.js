@@ -9,7 +9,7 @@ const Api = (() => {
   const K = { s: 'mangaslot.session', g: 'mangaslot.guest', gb: 'mangaslot.guest.bundle' };
   let sess = null; try { sess = JSON.parse(localStorage.getItem(K.s) || 'null'); } catch (e) {}
   let guest = !sess && localStorage.getItem(K.g) === '1';
-  let saving = null, pending = null, lastSaved = '';
+  let saving = null, pending = null, lastSaved = '', kick = null, blocked = false, lastNetFail = 0;   // blocked: Stand konnte nicht geladen werden → nie einen leeren Stand hochladen
   // Kennung aus dem Namen. Umlaute/ß sind in E-Mail-Kennungen nicht erlaubt (Registrierung schlug fehl) →
   // jedes Zeichen außer a-z 0-9 _ - wird als +XXXX (Unicode, 4 Hex-Stellen) geschrieben. Reine ASCII-Namen bleiben wie bisher.
   const enc = name => Array.from(name.trim().toLowerCase()).map(ch => /[a-z0-9_\-]/.test(ch) ? ch : '+' + ch.codePointAt(0).toString(16).padStart(4, '0')).join('');
@@ -27,8 +27,11 @@ const Api = (() => {
     if (/rate|too many/i.test(m) || status === 429) return 'Zu viele Versuche. Bitte kurz warten.';
     return m || ('Fehler ' + status);
   }
-  async function http(method, path, body, auth, extra) {
-    const r = await fetch(URL0 + path, { method, headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (auth || KEY), ...(extra || {}) }, body: body ? JSON.stringify(body) : undefined });
+  // Funkloch: nie länger als ms warten, ohne Netz gar nicht erst versuchen
+  async function http(method, path, body, auth, extra, ms = 9000) {
+    if (navigator.onLine === false) throw err('Keine Internetverbindung.', 0);
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), ms);
+    let r; try { r = await fetch(URL0 + path, { method, signal: ac ? ac.signal : undefined, headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (auth || KEY), ...(extra || {}) }, body: body ? JSON.stringify(body) : undefined }); } catch (e) { lastNetFail = Date.now(); throw err('Keine Internetverbindung.', 0); } finally { clearTimeout(tm); }
     let j = null; const t = await r.text(); try { j = t ? JSON.parse(t) : null; } catch (e) {}
     if (!r.ok) throw err(german(j, r.status), r.status);
     return j;
@@ -39,11 +42,13 @@ const Api = (() => {
   }
   async function token() {
     if (!sess) throw err('Bitte neu anmelden.', 401);
-    if (Date.now() > sess.exp) { try { store(await http('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: sess.refresh })); } catch (e) { store(null); throw err('Bitte neu anmelden.', 401); } }
+    if (Date.now() > sess.exp) { try { store(await http('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: sess.refresh })); } catch (e) { if (e.status >= 400 && e.status < 500) { store(null); throw err('Bitte neu anmelden.', 401); } throw err('Keine Internetverbindung.', 0); } }   // offline: angemeldet bleiben
     return sess.access;
   }
+  // Internet wieder da → sofort hochladen statt auf den nächsten Versuch zu warten
+  addEventListener('online', () => { if (kick) kick(); });
   return {
-    get user() { return sess ? sess.name : ''; }, get loggedIn() { return !!sess; }, get guest() { return guest; },
+    get user() { return sess ? sess.name : ''; }, get loggedIn() { return !!sess; }, get guest() { return guest; }, get blocked() { return blocked; },
     async register(u, p) {
       u = String(u || '').trim(); if (!NAME_RE.test(u)) throw err('Benutzername: 3 bis 20 Zeichen, nur Buchstaben, Zahlen, _ und -.');
       if (String(p || '').length < 6) throw err('Passwort: mindestens 6 Zeichen.');
@@ -62,14 +67,16 @@ const Api = (() => {
     },
     async logout() { try { if (sess) await http('POST', '/auth/v1/logout', null, await token()); } catch (e) {} store(null); guest = false; localStorage.removeItem(K.g); },
     playAsGuest() { guest = true; localStorage.setItem(K.g, '1'); },
-    async check() { if (!sess) return false; try { await http('GET', '/auth/v1/user', null, await token()); return true; } catch (e) { if (e.status === 401 || e.status === 403) store(null); return !!sess; } },
+    async check() { if (!sess) return false; try { await http('GET', '/auth/v1/user', null, await token(), null, 5000); return true; } catch (e) { if (e.status === 401 || e.status === 403) store(null); return !!sess; } },
     async load() {
+      blocked = false;
       if (guest) { const s = localStorage.getItem(K.gb); return s ? JSON.parse(s) : null; }
       // lokale Sicherung dieses Accounts: falls das letzte Online-Speichern fehlschlug (Funkloch, Tab geschlossen)
       let local = null; try { local = JSON.parse(localStorage.getItem(backupKey()) || 'null'); } catch (e) {}
+      if (local && Date.now() - lastNetFail < 15000) { lastSaved = ''; return local; }   // Netz hat eben schon versagt: nicht noch einmal warten
       let rows;
       try { rows = await http('GET', `/rest/v1/saves?select=data&user_id=eq.${encodeURIComponent(sess.uid)}`, null, await token()); }
-      catch (e) { if (local && e.status !== 401) { lastSaved = ''; return local; } throw e; }   // offline: mit der lokalen Sicherung weiterspielen
+      catch (e) { if (local && e.status !== 401) { lastSaved = ''; return local; } blocked = true; throw e; }   // offline: mit der lokalen Sicherung weiterspielen
       const b = rows && rows[0] ? rows[0].data : null;
       if (b) { const o = { ...b }; delete o.ts; lastSaved = JSON.stringify(o); } else lastSaved = '';
       if (local && (!b || (local.ts || 0) > (b.ts || 0))) { lastSaved = ''; return local; }   // neuer als online → wird beim nächsten Speichern hochgeladen
@@ -80,7 +87,7 @@ const Api = (() => {
       const cmp = JSON.stringify(bundle); if (!guest && cmp === lastSaved) return Promise.resolve();
       bundle.ts = Date.now(); const text = JSON.stringify(bundle);
       if (guest) { localStorage.setItem(K.gb, text); return Promise.resolve(); }
-      if (!sess) return Promise.resolve();
+      if (!sess || blocked) return Promise.resolve();
       try { localStorage.setItem(backupKey(), text); } catch (e) {}
       pending = text; if (saving) return saving;
       saving = (async () => {
@@ -88,7 +95,7 @@ const Api = (() => {
         while (pending) {
           const t = pending; pending = null;
           try { await http('POST', '/rest/v1/saves?on_conflict=user_id', { user_id: sess.uid, data: JSON.parse(t), updated: new Date().toISOString() }, await token(), { Prefer: 'resolution=merge-duplicates,return=minimal' }); const o = JSON.parse(t); delete o.ts; lastSaved = JSON.stringify(o); wait = 5000; }
-          catch (e) { console.warn('Speichern fehlgeschlagen', e.message); if (!sess) break; pending = pending || t; await new Promise(r => setTimeout(r, wait)); wait = Math.min(60000, wait * 2); }   // Funkloch: seltener versuchen, Stand bleibt lokal gesichert
+          catch (e) { console.warn('Speichern fehlgeschlagen', e.message); if (!sess) break; pending = pending || t; await new Promise(r => { const t = setTimeout(r, wait); kick = () => { clearTimeout(t); kick = null; r(); }; }); wait = Math.min(60000, wait * 2); }   // Funkloch: seltener versuchen, Stand bleibt lokal gesichert
         }
         saving = null;
       })();
