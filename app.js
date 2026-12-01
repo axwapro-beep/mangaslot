@@ -236,7 +236,7 @@ function renderStatus() {
     const shown = tally.active && tally.running ? tallyShownTotal() : L.total;
     s.innerHTML = `<div class="calc">${esc((LINE(cur.lid) || {}).name)} · ${cur.kind === 'triple' ? '3×' : '2×'} ${esc((SYM(cur.target) || {}).name || '')} · ${num(cur.chips)} Chips × ${dec(cur.mult)} Mult = ${num(cur.score)}</div><div><span class="big">${tally.active && tally.running && shown < .5 ? '...' : '+' + num(shown)}</span> ${L.sm > 1.0001 ? `<b class="red">Dreh ×${dec(L.sm)}</b>` : ''} ${L.money > 0 ? `<b class="red">+$${L.money}</b>` : ''}</div>`;
   } else if (awaitResolve && L) s.innerHTML = `<div class="big" style="color:var(--coral)">KEIN TREFFER${L.money > 0 ? ' · +$' + L.money : ''}</div>`;
-  else s.innerHTML = `<div class="idle">${r.phase === 'shop' ? 'BLIND GESCHAFFT – AB IN DEN SHOP' : 'BEREIT – HEBEL ZIEHEN'}</div>`;
+  else s.innerHTML = `<div class="idle">${r.phase === 'shop' ? 'BLIND GESCHAFFT – AB IN DEN SHOP' : 'BEREIT – ANTIPPEN ZUM DREHEN'}</div>`;
 }
 
 // ---------------- Walzen (Canvas) ----------------

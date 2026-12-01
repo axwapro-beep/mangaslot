@@ -411,3 +411,14 @@ input[type=range] { width: 180px; accent-color: var(--red); }
 @keyframes lvburst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) rotate(8deg); } }
 @keyframes lvsfx { 0% { opacity: 0; transform: rotate(-14deg) scale(0); } 25% { opacity: 1; transform: rotate(-14deg) scale(1.15); } 70% { opacity: 1; transform: rotate(-10deg) scale(1); } 100% { opacity: 0; transform: rotate(-10deg) scale(1) translateY(-10px); } }
 @media (orientation: portrait) and (max-width: 900px) { .lever-sfx { font-size: 18px; left: -50px; } }
+
+/* ---- Dreh-Knopf wieder statt Hebel (2026-12-01, Axwas Wunsch) ---- */
+.lever { display: none !important; }
+.machine { padding-right: 14px !important; }
+.actionbar .spin { display: inline-flex !important; align-items: center; justify-content: center; }
+@media (orientation: portrait) and (max-width: 900px) {
+  .machine { padding-right: 8px !important; }
+  .actionbar .spin { display: block !important; grid-column: 1 / -1; width: 100%; font-size: 20px; padding: 8px; min-height: 46px; }
+  #scr-game.active { padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important; }
+  #tally-wrap.show { bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+}
