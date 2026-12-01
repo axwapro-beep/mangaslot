@@ -1,5 +1,7 @@
 // MangaSlot Web – Oberfläche. Die Spiellogik kommt unverändert aus dem C++-Spielkern (core/core.wasm, ms_* Befehle).
 'use strict';
+// Versions-Kennung aus index.html (core.js?v=…), damit nach Updates nie alte Dateien aus dem Cache kommen
+const ASSET_V = ((document.querySelector('script[src*="core/core.js"]') || {}).src || '').split('v=')[1] || String(Date.now());
 const $ = id => document.getElementById(id);
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -73,7 +75,7 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove(
 (async function boot() {
   try {
     $('load-msg').textContent = 'Lade Spielkern …';
-    const [mod, dataText, storyText] = await Promise.all([MangaCore(), fetch('data/SlotData.json').then(r => r.text()), fetch('data/Story.json').then(r => r.text())]);
+    const [mod, dataText, storyText] = await Promise.all([MangaCore({ locateFile: p => 'core/' + p + '?v=' + ASSET_V }), fetch('data/SlotData.json?v=' + ASSET_V).then(r => r.text()), fetch('data/Story.json?v=' + ASSET_V).then(r => r.text())]);
     Core = { init: mod.cwrap('ms_init', 'string', ['string']), load: mod.cwrap('ms_load', 'string', ['string']), bundle: mod.cwrap('ms_bundle', 'string', []), state: mod.cwrap('ms_state', 'string', []), cmd: mod.cwrap('ms_cmd', 'string', ['string', 'number']), inst: mod.cwrap('ms_inst', 'string', ['string']), target: mod.cwrap('ms_target', 'string', ['number', 'number', 'string']) };
     const ok = JSON.parse(Core.init(dataText)); if (!ok.ok) throw new Error(ok.error);
     D = JSON.parse(dataText); STORY = JSON.parse(storyText);
