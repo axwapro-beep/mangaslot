@@ -315,7 +315,7 @@ function renderStatus() {
 // ---------------- Walzen (Canvas) ----------------
 const IMG = {}; let needRedraw = false;
 function img(src) { if (!IMG[src]) { const i = new Image(); i.onload = () => { if (screen === 'game') drawReels(); else if (screen === 'menu') drawMachine($('menu-reels'), menuGrid, 3, null); }; i.src = src; IMG[src] = i; } return IMG[src]; }
-function symId(x) { return x ? String(x).split('|')[0].split(':')[0] : ''; }
+function symId(x) { return x ? String(x).split(/[~|:]/)[0] : ''; }   // Spielkern schreibt verbesserte Symbole als id~Qualität~Chips~Mult
 let reelAnim = null; // {start, cols:[{stopAt, strip}], grid}
 function drawMachine(cv, grid, n, opts) {
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
