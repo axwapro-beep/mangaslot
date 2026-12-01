@@ -1,4 +1,4 @@
-﻿/* MangaSlot Web – gleiches Designsystem wie die PC-Version (UI/SlotStyle): Papier, Tusche, Rot, Gelb, Bangers + M PLUS Rounded 1c */
+/* MangaSlot Web – gleiches Designsystem wie die PC-Version (UI/SlotStyle): Papier, Tusche, Rot, Gelb, Bangers + M PLUS Rounded 1c */
 @font-face { font-family: Bangers; src: url(fonts/Bangers-Regular.ttf); font-display: swap; }
 @font-face { font-family: Rounded; src: url(fonts/MPLUSRounded1c-Medium.ttf); font-weight: 500; font-display: swap; }
 @font-face { font-family: Rounded; src: url(fonts/MPLUSRounded1c-Bold.ttf); font-weight: 700; font-display: swap; }
@@ -358,7 +358,7 @@ input[type=range] { width: 180px; accent-color: var(--red); }
 
 /* ---- 3D-Hebel (Blender-Render, 16 Bilder) ---- */
 .lever { width: 104px; height: auto; min-height: 0; max-height: none; top: 50%; transform: translateY(-58%); right: 2px; justify-content: flex-start; }
-.lever-img { width: 104px; height: 335px; background: url(art/Lever/lever_sheet.png) 0 0 / 1600% 100% no-repeat; filter: drop-shadow(4px 5px 3px rgba(0,0,0,.28)); }
+.lever-img { width: 104px; height: 335px; background: url(art/Lever/lever_sheet.png?v=12010250) 0 0 / 1600% 100% no-repeat; filter: drop-shadow(4px 5px 3px rgba(0,0,0,.28)); }
 .machine { padding-right: 106px; }
 @media (orientation: portrait) and (max-width: 900px) { .machine { padding-right: 62px; } .lever { width: 60px; right: 0; top: 46%; } .lever-img { width: 60px; height: 193px; } }
 @media (max-height: 500px) and (orientation: landscape) { .machine { padding-right: 52px; } .lever { width: 48px; top: 48%; } .lever-img { width: 48px; height: 155px; } }
@@ -397,3 +397,17 @@ input[type=range] { width: 180px; accent-color: var(--red); }
   #tally-wrap.show { bottom: calc(60px + env(safe-area-inset-bottom)) !important; } #tally { height: 240px; }
 }
 @media (orientation: portrait) and (max-width: 900px) { .joker-grid .jcard .art { padding: 1px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); } .joker-grid .jcard.empty .art { font-size: 14px; } .card-row .ccard.empty { min-height: 30px; height: 34px; } .joker-grid .jcard.fire { transform: translateY(-4px) scale(1.15); } .details-body .line-row { display: flex; align-items: center; gap: 6px; } .details-body .line-row i { width: 14px; height: 4px; display: inline-block; } }
+
+/* ---- Manga-Hebel: Bildgrößen + Zieh-Effekt ---- */
+.lever-img { height: 324px; filter: none; }
+@media (orientation: portrait) and (max-width: 900px) { .lever-img { height: 187px; } }
+@media (max-height: 500px) and (orientation: landscape) { .lever-img { height: 150px; } }
+.lever-burst { position: absolute; left: 50%; top: 22%; width: 260%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.4); border-radius: 50%; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(rgba(20,20,20,.85) 0 2.5deg, transparent 2.5deg 11deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 28%, #000 30% 62%, transparent 70%); mask: radial-gradient(circle, transparent 0 28%, #000 30% 62%, transparent 70%); z-index: -1; }
+.lever-sfx { position: absolute; left: -64px; top: 4%; font-family: Rounded, sans-serif; font-weight: 900; font-size: 26px; color: #FFC21A; -webkit-text-stroke: 2px #141414; paint-order: stroke fill; text-shadow: 3px 3px 0 #141414; transform: rotate(-14deg) scale(0); opacity: 0; pointer-events: none; white-space: nowrap; z-index: 5; }
+.lever.pulled .lever-burst { animation: lvburst .55s ease-out; }
+.lever.pulled .lever-sfx { animation: lvsfx .8s cubic-bezier(.2,1.6,.4,1); }
+@keyframes lvburst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) rotate(8deg); } }
+@keyframes lvsfx { 0% { opacity: 0; transform: rotate(-14deg) scale(0); } 25% { opacity: 1; transform: rotate(-14deg) scale(1.15); } 70% { opacity: 1; transform: rotate(-10deg) scale(1); } 100% { opacity: 0; transform: rotate(-10deg) scale(1) translateY(-10px); } }
+@media (orientation: portrait) and (max-width: 900px) { .lever-sfx { font-size: 18px; left: -50px; } }

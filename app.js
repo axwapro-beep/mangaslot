@@ -405,7 +405,8 @@ function bossIntro(force) {
   const set = p => { cur = Math.max(0, Math.min(1, p)); const f = Math.round(cur * (NF - 1)); im.style.backgroundPosition = `${(f / (NF - 1)) * 100}% 0`; };
   const tween = (from, to, ms, ease, done) => { const t0 = performance.now(); const st = () => { const k = Math.min(1, (performance.now() - t0) / ms); set(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(st); else if (done) done(); }; requestAnimationFrame(st); };
   const back = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
-  const pull = () => { if (anim) return; anim = true; tween(cur, 1, 150, k => k * k, () => { $('spin-btn').click(); tween(1, 0, 480, back, () => { anim = false; set(0); }); }); };
+  const fx = () => { lv.classList.remove('pulled'); void lv.offsetWidth; lv.classList.add('pulled'); };   // Speedlines + Lautwort beim Ziehen
+  const pull = () => { if (anim) return; anim = true; fx(); tween(cur, 1, 150, k => k * k, () => { $('spin-btn').click(); tween(1, 0, 480, back, () => { anim = false; set(0); }); }); };
   lv.addEventListener('pointerdown', e => { if (anim) return; drag = { y: e.clientY, h: lv.offsetHeight || 200, p: 0 }; lv.setPointerCapture(e.pointerId); e.preventDefault(); });
   lv.addEventListener('pointermove', e => { if (!drag) return; drag.p = Math.max(0, Math.min(1, (e.clientY - drag.y) / (drag.h * 0.55))); set(drag.p); });
   const up = () => { if (!drag) return; const d = drag; drag = null; if (d.p > 0.45 || d.p < 0.05) pull(); else tween(cur, 0, 250, k => 1 - (1 - k) * (1 - k)); };
