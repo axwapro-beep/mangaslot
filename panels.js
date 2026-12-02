@@ -588,7 +588,7 @@ const Guide = (() => {
   }
   function show(l, isReplay) {
     cur = l; replay = !!isReplay; const all = L(), n = all.indexOf(l) + 1, who = (STORY.characters || {})[l.who || 'kiko'] || { art: 'kiko' };
-    let el = $('guide'); if (el) el.remove();
+    let el = $('guide'); if (el) el.remove(); if (typeof tipHide === 'function') tipHide();   // offene Info-Blase verdeckte sonst den Verstanden-Knopf
     el = h('div', 'guide-ov', `<div class="guide-card"><img class="guide-face" src="art/Story/${who.art}.png" alt=""><div class="guide-bub ink-panel">
       <div class="guide-top"><span class="caption red">KIKOS TIPP</span><span class="guide-n">Spielhilfe ${n}/${all.length}</span></div>
       <div class="guide-t">${esc(l.title)}</div><div class="guide-x">${esc(l.text)}</div>

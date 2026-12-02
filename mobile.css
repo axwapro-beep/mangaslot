@@ -7,7 +7,7 @@
 .ib:active { transform: translate(1px,1px); box-shadow: none; }
 .ib.light { border-color: #fff; }
 .tiptap { cursor: help; }
-.tipbub { position: fixed; z-index: 90; width: max-content; max-width: min(320px, calc(100vw - 16px)); background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 14px; box-shadow: 5px 5px 0 var(--line); padding: 9px 12px; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: left; animation: tipin .16s ease-out; user-select: text; -webkit-user-select: text; }
+.tipbub { position: fixed; z-index: 90; pointer-events: none; width: max-content; max-width: min(320px, calc(100vw - 16px)); background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 14px; box-shadow: 5px 5px 0 var(--line); padding: 9px 12px; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: left; animation: tipin .16s ease-out; user-select: text; -webkit-user-select: text; }
 .tipbub b { display: block; font-family: Bangers; font-weight: 400; font-size: 19px; letter-spacing: .02em; color: var(--red); margin-bottom: 2px; }
 .tipbub::before { content: ''; position: absolute; left: calc(var(--tx, 50%) - 9px); width: 14px; height: 14px; background: #fff; border: 3px solid var(--line); transform: rotate(45deg); }
 .tipbub.down::before { top: -10px; border-right: none; border-bottom: none; }
