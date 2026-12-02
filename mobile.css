@@ -16,7 +16,7 @@
 .pager { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 4px; flex: 0 0 auto; }
 .pager .btn { min-height: 34px; padding: 0 16px; font-size: 20px; line-height: 1; }
 .pager span { font-family: Bangers; font-size: 18px; letter-spacing: .03em; min-width: 92px; text-align: center; }
-.ed-short, .cown { display: none; }
+.cown { display: none; }
 .menu-help { display: none; }
 .cash { align-items: center; }
 
@@ -92,36 +92,11 @@
   .pk-shop .rowbtns { display: grid; grid-template-columns: repeat(3, 1fr); }
   .pk-shop .rowbtns .grow { grid-column: 1 / -1; order: 5; font-size: 14px; min-height: 46px; }
 
-  /* ---- Editor: Walzen füllen den freien Platz, Inventar als Leiste, Werte in einer Zeile ---- */
-  .pk-editor .ed-bar { display: flex; align-items: center; gap: 8px; min-height: 22px; }
-  .pk-editor .ed-hint, .ed-helpbtn, .ed-help, .ed-long, .ed-per { display: none !important; }
-  .pk-editor .ed-short { display: block; flex: 1; font-size: 12px; font-weight: 800; }
-  .ed { display: flex !important; flex-direction: column; flex: 1 1 0; min-height: 0; gap: 6px; }
-  .ed-reels { flex: 1 1 0; min-height: 0; margin-top: 0 !important; gap: 4px !important; grid-template-columns: repeat(var(--n,3), minmax(0, 1fr)) !important; }
-  .ed-col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 4px 3px !important; margin-top: 0 !important; transform: none !important; box-shadow: 3px 3px 0 var(--line); }
-  .ed-col .caption { font-size: 9px; padding: 1px 4px; letter-spacing: .04em; margin-bottom: 3px; align-self: flex-start; max-width: 100%; overflow: hidden; white-space: nowrap; }
-  .ecell { flex: 1 1 0; min-height: 0 !important; max-height: 46px; margin-bottom: 2px !important; padding: 1px 2px !important; gap: 2px !important; justify-content: center; }
-  .ecell .no { font-size: 11px; width: 13px; flex: 0 0 auto; }
-  .ecell img { width: auto !important; height: 100% !important; max-height: 34px; aspect-ratio: 1; min-height: 0; border-width: 1.5px !important; }
-  .ecell > span:last-child { display: none; }
-  .ecell .faint { width: auto !important; font-size: 10px; }
-  .ed-side { margin-top: 0 !important; display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
-  .ed-invbox { padding: 5px 7px !important; display: flex; align-items: center; gap: 8px; box-shadow: 3px 3px 0 var(--line); }
-  .ed-invbox > .caption { font-size: 9px; padding: 1px 5px; flex: 0 0 auto; }
-  .ed-invbox .inv { margin-top: 0 !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 4px; scrollbar-width: none; flex: 1; min-width: 0; }
-  .ed-invbox .inv::-webkit-scrollbar { display: none; }
+  /* ---- Symbol-Austausch: Walzen nebeneinander, Symbole im Raster, alles ohne Scrollen ---- */
   .icell { padding: 2px 4px; font-size: 10px; flex: 0 0 auto; } .icell img { width: 30px; height: 30px; }
-  .ed-side > .btn { min-height: 36px; font-size: 13px; padding: 4px 10px; }
-  .ed-kpi { padding: 5px 8px !important; margin-top: 0 !important; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 6px; box-shadow: 3px 3px 0 var(--line); }
-  .ed-kpi > .caption { grid-column: 1 / -1; justify-self: start; font-size: 9px; padding: 1px 6px; display: inline-flex; align-items: center; gap: 6px; }
-  .ed-kpi .ib { width: 17px; height: 17px; font-size: 12px; }
-  .ed-kpi .kpi { flex-direction: column-reverse; align-items: flex-start; margin: 2px 0 0; gap: 0; }
-  .ed-kpi .kpi .v { font-size: 18px; line-height: 1.05; }
-  .ed-kpi .kpi .eyebrow { font-size: 8.5px; letter-spacing: .03em; line-height: 1.1; }
-  .ed-kpi .kpi small { font-size: 9.5px; }
-  .ed-btns { flex-direction: row !important; margin-top: 0; }
-  .ed-btns .big { flex: 2; font-size: 15px; padding: 6px; min-height: 44px; width: auto; }
-  .ed-btns .btn:not(.big) { flex: 1; }
+
+
+
 
   /* ---- Karten / Joker im Run ---- */
   .pk-cards .cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px; margin: 4px 0 8px !important; }
@@ -254,7 +229,6 @@
   .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .item .kind { display: none; } .item .fx { -webkit-line-clamp: 2; }
   .panel .title-band { margin-top: 8px; padding: 6px 10px 4px; } .title-band h2 { font-size: 19px; }
-  .ed { flex-direction: row !important; } .ed-reels { flex: 1.4 1 0; } .ed-side { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
   .pk-cards .cards-grid { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
   .info-grid, .cgrid, .kgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .pstory { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
@@ -297,3 +271,29 @@ img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: n
 input, textarea { -webkit-touch-callout: default; }
 /* Statusleiste (Uhr/Akku, weiß) liegt über dem Spiel → schwarzes Tuscheband dahinter */
 html.app body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: var(--ink); z-index: 1000; pointer-events: none; }
+
+/* Symbol-Austausch auf dem Handy: ganze Seite, Walzen füllen den Platz, nichts scrollt */
+@media (orientation: portrait) and (max-width: 900px), (max-height: 500px) {
+  .pk-swap { display: flex; flex-direction: column; }
+  .pk-swap .sw-steps { gap: 4px; margin: 6px 0 2px; } .pk-swap .sw-step { font-size: 11px; padding: 2px 7px; }
+  .pk-swap .sw-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-top: 4px; overflow: hidden; }
+  .pk-swap .sw-cap { font-size: 10px; padding: 1px 6px; align-self: flex-start; }
+  .pk-swap .sw-reels { flex: 1 1 0; min-height: 0; gap: 4px; margin-top: 6px; }
+  .pk-swap .sw-reel { padding: 4px 2px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; box-shadow: 3px 3px 0 var(--line); }
+  .pk-swap .sw-reel.sel { box-shadow: 4px 4px 0 var(--line); transform: none !important; }
+  .pk-swap .sw-no { font-size: 24px; } .pk-swap .sw-reel.sel .sw-no { font-size: 28px; }
+  .pk-swap .sw-reel .caption { font-size: 8px; padding: 1px 3px; align-self: center; }
+  .pk-swap .sw-strip { flex: 1 1 0; min-height: 0; justify-content: space-evenly; gap: 0; margin: 3px 0 2px; }
+  .pk-swap .sw-strip img { width: auto; height: auto; max-width: 90%; max-height: calc((100% - 4px) / 12); min-height: 14px; flex: 1 1 0; }
+  .pk-swap .sw-strip i { width: 14px; height: 14px; flex: 0 0 auto; }
+  .pk-swap .sw-len { font-size: 9px; }
+  .pk-swap .sw-syms { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; margin-top: 6px; overflow: hidden; }
+  .pk-swap .sw-sym { padding: 3px 2px; font-size: 9px; } .pk-swap .sw-sym img, .pk-swap .sw-free { width: 36px; height: 36px; border-width: 2px; margin-bottom: 1px; }
+  .pk-swap .sw-box { padding: 6px 8px; margin-top: 6px; } .pk-swap .sw-info-row img { width: 38px; height: 38px; } .pk-swap .sw-fx { font-size: 11px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pk-swap .sw-prev { grid-template-columns: 1fr 22px 1fr; gap: 3px; } .pk-swap .sw-arrow { font-size: 24px; } .pk-swap .sw-prev .sw-box { margin-top: 6px; }
+  .pk-swap .sw-prev .sw-info-row { flex-direction: column; align-items: flex-start; gap: 2px; } .pk-swap .sw-prev b { font-size: 12px; }
+  .pk-swap .sw-note { font-size: 10px; margin-top: 3px; }
+  .pk-swap .sw-foot { margin-top: 6px; flex-wrap: nowrap; gap: 4px; } .pk-swap .sw-foot .btn { min-height: 40px; font-size: 12px; padding: 4px 8px; }
+}
+@media (orientation: portrait) and (max-width: 900px), (max-height: 500px) { .pk-swap .sw-reel.tilt-l, .pk-swap .sw-reel.tilt-r { transform: none !important; } }
+@media (max-height: 500px) { .pk-swap .sw-len { display: none; } .pk-swap .sw-strip img { min-height: 0; } .pk-swap .sw-no { font-size: 18px; } .pk-swap .sw-reel.sel .sw-no { font-size: 20px; } .pk-swap .sw-reel .caption { display: none; } .pk-swap .sw-reel { flex-direction: row; align-items: center; gap: 4px; padding: 3px 4px; } .pk-swap .sw-strip { flex-direction: row; flex: 1; height: 100%; max-height: 100%; margin: 0; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; } .pk-swap .sw-strip img { flex: 0 0 auto; width: 26px; height: 26px; max-width: none; max-height: none; } }

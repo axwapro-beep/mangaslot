@@ -1,9 +1,9 @@
-// MangaSlot Web – Fenster (Shop, Editor, Karten, Übersicht, Einstellungen), Fortschritt, Zusammenfassung, Manga-Seiten.
+// MangaSlot Web – Fenster (Shop, Symbol-Austausch, Karten, Übersicht, Einstellungen), Fortschritt, Zusammenfassung, Manga-Seiten.
 'use strict';
 let panelKind = '', backToShop = false;
 function openPanel(kind, build, wide) {
   const p = $('panel'), same = panelKind === kind && !$('overlay').classList.contains('hidden'), keep = same ? p.scrollTop : 0;
-  if (panelKind === 'shop' && (kind === 'editor' || kind === 'cards')) backToShop = true;   // aus dem Shop geöffnet → danach zurück in den Shop
+  if (panelKind === 'shop' && (kind === 'swap' || kind === 'cards')) backToShop = true;   // aus dem Shop geöffnet → danach zurück in den Shop
   else if (kind === 'shop') backToShop = false;
   tipHide(); panelKind = kind; p.className = 'ink-panel panel pk-' + kind + (wide ? ' wide' : ''); p.innerHTML = ''; build(p);
   $('overlay').classList.remove('hidden'); runFits(p); refit(p); p.scrollTop = keep;   // nach Kauf/Umbau bleibt die Scroll-Position erhalten
@@ -45,7 +45,7 @@ function confirmBox(title, text, yes, yesLabel = 'Ja', noLabel = 'Abbrechen', no
 function itemKind(it) { if (it.t === 'joker') return 'Joker · ' + rarName(J(it.id).rar); if (it.t === 'sym') return 'Symbol · ' + rarName(SYM(it.id).rar); if (it.t === 'lvl') return 'Symbol-Level'; if (it.t === 'line') return 'Gewinnlinie'; if (it.t === 'slot') return 'Walzenplatz'; if (it.t === 'upg') return 'Automaten-Upgrade'; if (it.id === 'feld6') return 'Verbrauchskarte · Einmalig'; return 'Verbrauchskarte · ' + rarName(CARD(it.id).rar); }
 function itemColor(it) { if (it.t === 'joker') return RAR[J(it.id).rar]; if (it.t === 'sym') return RAR[SYM(it.id).rar]; if (it.t === 'cons') return RAR[CARD(it.id).rar]; return 'var(--cyan)'; }
 function itemName(r, it) { if (it.t === 'joker') return J(it.id).name; if (it.t === 'sym') return SYM(it.id).name; if (it.t === 'lvl') return `${SYM(it.id).name} Level ${(r.lvl[it.id] || 0) + 1}`; if (it.t === 'line') return LINE(it.id).name; if (it.t === 'slot') return `Walze ${it.reel + 1}: Platz ${r.reels[it.reel].length + 1}`; if (it.t === 'upg') return `${UPG(it.id).name} (${(r.upg[it.id] || 0) + 1}/${UPG(it.id).max})`; return CARD(it.id).name; }
-function itemFx(it) { if (it.t === 'joker') return J(it.id).fx; if (it.t === 'sym') { const s = SYM(it.id); return `${s.chips} Chips. ${s.fx}`; } if (it.t === 'lvl') return `+${SYM(it.id).lc || 0} Chips pro Symbol im Treffer, auf allen Walzen.`; if (it.t === 'line') return 'Wird ab sofort auf dem 3×3-Ergebnis ausgewertet.'; if (it.t === 'slot') return 'Zusätzlicher freier Platz auf dem Walzenstreifen. Im Editor belegen.'; if (it.t === 'upg') return UPG(it.id).fx; return CARD(it.id).fx; }
+function itemFx(it) { if (it.t === 'joker') return J(it.id).fx; if (it.t === 'sym') { const s = SYM(it.id); return `${s.chips} Chips. ${s.fx}`; } if (it.t === 'lvl') return `+${SYM(it.id).lc || 0} Chips pro Symbol im Treffer, auf allen Walzen.`; if (it.t === 'line') return 'Wird ab sofort auf dem 3×3-Ergebnis ausgewertet.'; if (it.t === 'slot') return 'Zusätzlicher freier Platz auf dem Walzenstreifen. Mit „Symbol einsetzen“ belegen.'; if (it.t === 'upg') return UPG(it.id).fx; return CARD(it.id).fx; }
 function itemArt(it) { if (it.t === 'joker') return `art/Jokers/${it.id}.png`; if (it.t === 'sym' || it.t === 'lvl') return `art/Symbols/${it.id}.png`; if (it.t === 'line') return 'art/Icons/line.png'; if (it.t === 'slot') return 'art/Icons/slot.png'; if (it.t === 'upg') return 'art/Icons/upg.png'; return `art/Icons/${it.id}.png`; }
 function comboPartner(d) { if (!d || !d.combo) return ''; const p = J(d.combo); return M().disc && M().disc.joker && M().disc.joker.includes(d.combo) ? p.name : '?'; }
 function openShop() {
@@ -74,7 +74,7 @@ function openShop() {
         <div class="nm">${esc(itemName(r, it))}</div><div class="fx">${esc(itemFx(it))}</div>`;
       e.appendChild(button(it.sold ? 'Gekauft' : blk ? blk : r.money < it.price ? `$${it.price} · zu teuer` : `Kaufen · $${it.price}`, can ? 'primary' : '', () => {
         const feld = it.t === 'cons' && it.id.startsWith('feld');
-        cmd({ op: 'buy', i }); if (st.res.ok) { Snd.sfx(1); if (feld) toast(`Feld ausgebaut: ${R().field}×${R().field}`); autosave(); openShop(); renderGame(); }
+        cmd({ op: 'buy', i }); if (st.res.ok) { Snd.sfx(1); if (it.t === 'sym') { autosave(); renderGame(); return openSwap(it.id); } if (feld) toast(`Feld ausgebaut: ${R().field}×${R().field}`); autosave(); openShop(); renderGame(); }
       }, !can));
       grid.appendChild(e);
     }
@@ -83,76 +83,86 @@ function openShop() {
     const tgt = JSON.parse(Core.target(nb, nbi, r.mode)).t;
     const row = h('div', 'rowbtns');
     row.appendChild(button(`Neu würfeln · $${r.reroll}`, '', () => { cmd({ op: 'reroll' }); if (st.res.ok) { autosave(); openShop(); } }, r.money < r.reroll));
-    row.appendChild(button('Editor', '', openEditor)); row.appendChild(button('Karten', '', () => openCards()));
+    row.appendChild(button('Symbol einsetzen', '', () => openSwap())); row.appendChild(button('Karten', '', () => openCards()));
     row.appendChild(button(`WEITER: ${upper(next || '')} · ZIEL ${num(tgt)}`, 'success grow', () => { cmd({ op: 'nextBlind' }); autosave(true); closePanel(); renderGame(); afterNextBlind(); }));
     p.appendChild(row);
   });
 }
 
-// ---------------- Editor ----------------
-let edSel = null, edInv = '', edHelp = null;
-function openEditor() {
+// ---------------- Symbol-Austausch (ersetzt den Editor): 1. Walze → 2. Symbol auf der Walze → 3. neues Symbol ----------------
+// Walzenzahl = Feldbreite (3×3 → 3 … 6×6 → 6, aus dem Spielkern: st.swapReels). Nur der gewählte Platz ändert sich.
+const SW = { step: 0, reel: -1, slot: -1, inv: '', dir: 1 };
+function invEntries() { const inv = (st.hasRun && R().inv) || {}; return Array.isArray(inv) ? inv : Object.entries(inv); }
+function instName(x) { try { return JSON.parse(Core.inst(x)).name; } catch (e) { const s = SYM(symId(x)); return s ? s.name : x; } }
+function openSwap(pre) {
   if (!st.hasRun) return;
-  if (!st.draft) { cmd({ op: 'editBegin' }); edSel = null; edInv = ''; }
-  openPanel('editor', p => {
-    const r = R(), dr = st.draft;
-    p.appendChild(band('Walzen umbauen', 'AUTOMATEN-EDITOR', 'Schließen', () => { cmd({ op: 'editCancel' }); closePanel(); }));
-    const hint = edSel ? `PLATZ ${edSel[1] + 1} AUF WALZE ${edSel[0] + 1} GEWÄHLT · ANDEREN PLATZ ANTIPPEN = TAUSCHEN · INVENTAR-SYMBOL = EINSETZEN` : edInv ? 'SYMBOL AUS DEM INVENTAR GEWÄHLT · JETZT EINEN PLATZ ANTIPPEN' : 'ANTIPPEN · PLATZ ↔ PLATZ TAUSCHEN · INVENTAR → PLATZ EINSETZEN · GRÜN = GERADE SICHTBAR';
-    const helpTxt = 'Walzen: Jede Spalte ist eine Walze, jedes Feld ein Platz. Grün = gerade im Fenster sichtbar.\nTauschen: Einen Platz antippen, dann einen zweiten (auch auf einer anderen Walze).\nEinsetzen: Ein Symbol im Inventar antippen, dann einen Platz. Das alte Symbol kommt ins Inventar.\nLeeren / Verkaufen: Platz antippen → „Platz leeren“. Inventar-Symbol antippen → „verkaufen“ (halber Wert).\nWirkung: Zeigt sofort Treffer-Chance, Punkte und Geld pro Dreh. ▲ besser, ▼ schlechter.\nFertig: „ÜBERNEHMEN“ speichert, „Verwerfen“ lässt alles wie vorher.\n\nTipp: Je öfter ein starkes Symbol auf allen Walzen liegt, desto öfter triffst du es. ROST-Walzen sind gesperrt, „WIE 1/2/3“-Walzen sind Kopien.';
-    const hb0 = h('div', 'ed-bar', `<span class="caption ed-hint${edSel || edInv ? ' red' : ' idle'}">${esc(hint)}</span><span class="ed-short">${edSel ? `Platz ${edSel[1] + 1} · Walze ${edSel[0] + 1} gewählt` : edInv ? 'Symbol gewählt → Platz antippen' : 'Platz antippen = auswählen'}</span>${tip(helpTxt, 'So funktioniert der Editor')}`);
-    p.appendChild(hb0);
-    // Erklärung im Spiel: beim ersten Öffnen aufgeklappt, danach über „? SO GEHT'S“
-    if (edHelp === null) edHelp = !localStorage.getItem('mangaslot.edhelp');
-    const hb = button(edHelp ? '✕ ERKLÄRUNG SCHLIESSEN' : "? SO GEHT'S", 'ed-helpbtn', () => { edHelp = !edHelp; localStorage.setItem('mangaslot.edhelp', '1'); openEditor(); }); p.appendChild(hb);
-    if (edHelp) p.appendChild(h('div', 'ink-panel ed-help', `<span class="caption gold">SO FUNKTIONIERT DER EDITOR</span>
-      <ol><li><b>Walzen:</b> Jede Spalte ist eine Walze, jedes Feld ein Platz. <b class="mint">Grün</b> = gerade im Fenster sichtbar.</li>
-      <li><b>Tauschen:</b> Einen Platz antippen, dann einen zweiten (auch auf einer anderen Walze).</li>
-      <li><b>Einsetzen:</b> Ein Symbol im <b>Inventar</b> antippen, dann einen Platz. Das alte Symbol kommt ins Inventar.</li>
-      <li><b>Leeren / Verkaufen:</b> Platz antippen → „Platz leeren“. Inventar-Symbol antippen → „verkaufen“ (halber Wert).</li>
-      <li><b>Wirkung des Umbaus:</b> Zeigt sofort Treffer-Chance, Punkte und Geld pro Dreh. <b class="mint">▲</b> besser, <b class="red">▼</b> schlechter.</li>
-      <li><b>Fertig:</b> „UMBAU ÜBERNEHMEN“ speichert. „Verwerfen“ lässt alles wie vorher.</li></ol>
-      <div class="muted" style="font-size:12px">Tipp: Je öfter ein starkes Symbol auf allen Walzen liegt, desto öfter triffst du es. Schwache Symbole loszuwerden lohnt sich oft. ROST-Walzen sind gesperrt, „WIE 1/2/3“-Walzen sind Kopien.</div>`));
-    const NR = Math.max(3, r.field), wrap = h('div', 'ed'), reelsBox = h('div', 'ed-reels'); reelsBox.style.setProperty('--n', NR); reelsBox.style.marginTop = '12px';
-    for (let c = 0; c < NR; c++) {
-      const src = c % 3, shift = 3 * Math.floor(c / 3), ghost = c >= 3, N = dr.reels[src].length, len = r.reels[src].length, rust = st.rusted[src];
-      const col = h('div', 'ink-panel ed-col ' + (c % 2 ? 'tilt-r' : 'tilt-l'), `<span class="caption ${ghost ? 'gold' : rust ? 'red' : ''}">${ghost ? `WALZE ${c + 1} (WIE ${src + 1})` : `WALZE ${c + 1}${rust ? ' · ROST' : ''}`}</span>`);
-      col.style.marginTop = '6px';
-      for (let k = 0; k < N; k++) {
-        const i = ghost ? (k + shift) % N : k, x = dr.reels[src][i], id = symId(x), sd = id ? SYM(id) : null;
-        const vis = len > 0 && (((k - r.tops[src]) % len) + len) % len < r.field;
-        const sel = edSel && edSel[0] === src && edSel[1] === i;
-        const cell = h('div', 'ecell' + (vis ? ' vis' : '') + (sel ? ' sel' : '') + (ghost ? ' ghost' : ''), `<span class="no">${i + 1}</span>${id ? `<img src="art/Symbols/${id}.png" style="border-color:${RAR[sd ? sd.rar : 0]}">` : '<span style="width:38px;text-align:center" class="faint">frei</span>'}<span><div class="en">${esc(sd ? sd.name : 'Freier Platz')}</div><div class="er" style="color:${sd ? RAR[sd.rar] : 'var(--faint)'}">${sd ? esc(rarName(sd.rar)) : ''}</div></span>`);
-        if (rust) cell.style.opacity = .45;
-        cell.title = id ? JSON.parse(Core.inst(x)).name + '\n' + (sd ? sd.fx : '') : 'Freier Platz';
-        cell.onclick = () => {
-          if (rust) return; Snd.sfx(0);
-          if (edInv) { cmd({ op: 'editPlace', c: src, i, inv: edInv }); edInv = ''; edSel = null; }
-          else if (!edSel) edSel = [src, i];
-          else if (edSel[0] === src && edSel[1] === i) edSel = null;
-          else { cmd({ op: 'editSwap', c1: edSel[0], i1: edSel[1], c2: src, i2: i }); edSel = null; }
-          openEditor();
-        };
-        col.appendChild(cell);
+  if (!st.canSwap) { toast('Symbole tauschen geht im Shop oder vor dem ersten Dreh einer Runde.'); return; }
+  if (!invEntries().length) { toast('Kein Symbol im Inventar. Kaufe eines im Shop.'); return; }
+  Object.assign(SW, { step: 0, reel: -1, slot: -1, inv: pre || '', dir: 1 });
+  renderSwap(true);
+  if (typeof Guide !== 'undefined') Guide.first('swap');   // erste Benutzung: Kiko erklärt den Ablauf
+}
+function swapGo(step) { SW.dir = step >= SW.step ? 1 : -1; SW.step = step; renderSwap(true); }
+function swapCancel() { Object.assign(SW, { step: 0, reel: -1, slot: -1 }); closePanel(); if (st.hasRun && invEntries().length) toast('Nichts getauscht. Das Symbol wartet im Inventar (Symbol einsetzen).'); }
+function swapInfo(x, label) {
+  const id = symId(x), sd = id ? SYM(id) : null;
+  if (!sd) return `<div class="sw-info"><div class="eyebrow">${esc(label)}</div><div class="muted">${x ? 'Wähle ein Symbol.' : 'Noch nichts gewählt.'}</div></div>`;
+  return `<div class="sw-info"><div class="eyebrow">${esc(label)}</div><div class="sw-info-row"><img src="art/Symbols/${id}.png" style="border-color:${RAR[sd.rar]}"><div><b>${esc(instName(x))}</b><div class="sw-rar" style="color:${RAR[sd.rar]}">${esc(rarName(sd.rar))} · ${sd.chips} Chips</div></div></div><div class="muted sw-fx">${esc(sd.fx)}</div></div>`;
+}
+function renderSwap(anim) {
+  const r = R(), N = st.swapReels || Math.max(3, r.field || 3);
+  if (SW.reel >= N) SW.reel = -1;
+  if (SW.reel >= 0 && SW.slot >= r.reels[SW.reel].length) SW.slot = -1;
+  if (SW.inv && !invEntries().some(([k, n]) => k === SW.inv && n > 0)) SW.inv = '';
+  if (SW.step >= 1 && SW.reel < 0) SW.step = 0;
+  if (SW.step >= 2 && SW.slot < 0) SW.step = 1;
+  openPanel('swap', p => {
+    p.appendChild(band('Walzen umbauen', 'SYMBOL AUSTAUSCHEN', 'Abbrechen', swapCancel));
+    p.appendChild(h('div', 'sw-steps', ['Walze wählen', 'Symbol wählen', 'Neues Symbol'].map((n, k) => `<span class="sw-step${k === SW.step ? ' cur' : k < SW.step ? ' done' : ''}">${k < SW.step ? '✔ ' : ''}${k + 1} ${n}</span>`).join('')));
+    const body = h('div', 'sw-body' + (anim ? (SW.dir > 0 ? ' in-r' : ' in-l') : '')); p.appendChild(body);
+    const foot = h('div', 'rowbtns sw-foot');
+    if (SW.step === 0) {
+      body.appendChild(h('span', 'caption sw-cap', `FELD ${r.field}×${r.field} · ${N} WALZEN · WELCHE WILLST DU UMBAUEN?`));
+      const row = h('div', 'sw-reels'); row.style.setProperty('--n', N);
+      for (let c = 0; c < N; c++) {
+        const rust = st.rusted && st.rusted[c % 3], sel = SW.reel === c, strip = r.reels[c] || [];
+        const col = h('div', 'ink-panel sw-reel' + (sel ? ' sel' : '') + (rust ? ' rust' : '') + (c % 2 ? ' tilt-r' : ' tilt-l'),
+          `<div class="sw-no">${c + 1}</div><span class="caption ${sel ? 'red' : ''}">${rust ? 'ROST' : 'WALZE ' + (c + 1)}</span><div class="sw-strip">${strip.map(x => x ? `<img src="art/Symbols/${symId(x)}.png" alt="">` : '<i></i>').join('')}</div><div class="sw-len">${strip.length} Plätze</div>`);
+        col.onclick = () => { if (rust) { Snd.sfx(7); toast('Diese Walze ist verrostet und gerade gesperrt.'); return; } Snd.sfx(0); SW.reel = c; SW.slot = -1; renderSwap(false); };
+        row.appendChild(col);
       }
-      reelsBox.appendChild(col);
+      body.appendChild(row);
+      foot.appendChild(button('Abbrechen', 'ghost', swapCancel));
+      foot.appendChild(button(SW.reel >= 0 ? `WEITER: WALZE ${SW.reel + 1} →` : 'WALZE ANTIPPEN', 'primary grow', () => swapGo(1), SW.reel < 0, 'Tippe zuerst eine Walze an.'));
+    } else if (SW.step === 1) {
+      const strip = r.reels[SW.reel];
+      body.appendChild(h('span', 'caption sw-cap', `WALZE ${SW.reel + 1} · WELCHES SYMBOL SOLL WEICHEN?`));
+      const g = h('div', 'sw-syms');
+      strip.forEach((x, i) => { const id = symId(x), sd = id ? SYM(id) : null; const e = h('div', 'sw-sym' + (SW.slot === i ? ' sel' : ''), `${id ? `<img src="art/Symbols/${id}.png" style="border-color:${RAR[sd ? sd.rar : 0]}">` : '<span class="sw-free">frei</span>'}<span>Platz ${i + 1}</span>`); e.title = x ? instName(x) : 'Freier Platz'; e.onclick = () => { Snd.sfx(0); SW.slot = i; renderSwap(false); }; g.appendChild(e); });
+      body.appendChild(g);
+      if (SW.slot >= 0) body.appendChild(h('div', 'ink-panel sw-box', strip[SW.slot] ? swapInfo(strip[SW.slot], `Platz ${SW.slot + 1} auf Walze ${SW.reel + 1}`) : `<div class="sw-info"><div class="eyebrow">Platz ${SW.slot + 1} auf Walze ${SW.reel + 1}</div><div class="muted">Freier Platz – hier kommt einfach das neue Symbol hin.</div></div>`));
+      foot.appendChild(button('← Zurück', '', () => swapGo(0))); foot.appendChild(button('Abbrechen', 'ghost', swapCancel));
+      foot.appendChild(button(SW.slot >= 0 ? 'WEITER: NEUES SYMBOL →' : 'SYMBOL ANTIPPEN', 'primary grow', () => swapGo(2), SW.slot < 0, 'Tippe zuerst das Symbol an, das weichen soll.'));
+    } else {
+      const old = r.reels[SW.reel][SW.slot];
+      body.appendChild(h('span', 'caption sw-cap', 'WELCHES SYMBOL KOMMT AN DIESE STELLE?'));
+      const g = h('div', 'sw-syms sw-inv');
+      for (const [key, cnt] of invEntries()) { if (cnt <= 0) continue; const id = symId(key), sd = SYM(id); const e = h('div', 'sw-sym' + (SW.inv === key ? ' sel' : ''), `<img src="art/Symbols/${id}.png" style="border-color:${RAR[sd ? sd.rar : 0]}"><span>×${cnt}</span>`); e.title = instName(key); e.onclick = () => { Snd.sfx(0); SW.inv = key; renderSwap(false); }; g.appendChild(e); }
+      body.appendChild(g);
+      const oldBox = old ? swapInfo(old, `Raus: Walze ${SW.reel + 1} · Platz ${SW.slot + 1}`) : `<div class="sw-info"><div class="eyebrow">Raus: Walze ${SW.reel + 1} · Platz ${SW.slot + 1}</div><div class="muted">Freier Platz</div></div>`;
+      body.appendChild(h('div', 'sw-prev', `<div class="ink-panel sw-box">${oldBox}</div><div class="sw-arrow">→</div><div class="ink-panel sw-box${SW.inv ? ' new' : ''}">${swapInfo(SW.inv, 'Rein: neues Symbol')}</div>`));
+      body.appendChild(h('div', 'muted sw-note', old ? 'Das alte Symbol kommt in dein Inventar. Alle anderen Plätze bleiben, wie sie sind.' : 'Der Platz ist frei, es wird nichts verdrängt.'));
+      foot.appendChild(button('← Zurück', '', () => swapGo(1))); foot.appendChild(button('Abbrechen', 'ghost', swapCancel));
+      let busy = false;
+      foot.appendChild(button('TAUSCH BESTÄTIGEN', 'success grow', () => {
+        if (busy || panelKind !== 'swap') return; busy = true;   // kein doppeltes Auslösen
+        const c = SW.reel, i = SW.slot, key = SW.inv;
+        cmd({ op: 'swapSym', c, i, inv: key });
+        if (st.res && st.res.ok) { Snd.sfx(5); toast(`Walze ${c + 1}, Platz ${i + 1}: ${st.res.old ? instName(st.res.old) : 'frei'} → ${instName(key)}`); autosave(true); Object.assign(SW, { step: 0, reel: -1, slot: -1, inv: '' }); closePanel(); renderGame(); }
+        else { busy = false; toast('Tausch gerade nicht möglich.'); }
+      }, !SW.inv, 'Wähle zuerst ein neues Symbol aus dem Inventar.'));
     }
-    wrap.appendChild(reelsBox);
-    const side = h('div', 'ed-side'); side.style.marginTop = '12px';
-    const invBox = h('div', 'ink-panel ed-invbox', '<span class="caption mint">INVENTAR<span class="ed-long"> · ANTIPPEN = AUSWÄHLEN</span></span>'); invBox.style.padding = '12px';
-    const inv = h('div', 'inv'); inv.style.marginTop = '8px';
-    if (!dr.inv.length) inv.innerHTML = '<span class="faint">Leer. Symbole kaufst du im Shop.</span>';
-    for (const [key, cnt] of dr.inv) { const id = symId(key), c = h('div', 'icell' + (edInv === key ? ' sel' : ''), `<img src="art/Symbols/${id}.png">×${cnt}`); c.title = JSON.parse(Core.inst(key)).name; c.onclick = () => { Snd.sfx(0); if (edSel) { cmd({ op: 'editPlace', c: edSel[0], i: edSel[1], inv: key }); edSel = null; } else edInv = edInv === key ? '' : key; openEditor(); }; inv.appendChild(c); }
-    invBox.appendChild(inv); side.appendChild(invBox);
-    if (edSel && dr.reels[edSel[0]][edSel[1]]) side.appendChild(button('Platz leeren (ins Inventar)', '', () => { cmd({ op: 'editClear', c: edSel[0], i: edSel[1] }); edSel = null; openEditor(); }));
-    if (edInv && !edSel) { const ii = JSON.parse(Core.inst(edInv)); side.appendChild(button(`${ii.name} verkaufen · +$${Math.max(1, Math.floor(ii.value / 2))}`, 'danger', () => { cmd({ op: 'editSell', inv: edInv }); edInv = ''; Snd.sfx(1); openEditor(); })); }
-    const A = dr.base, B = dr.now; const kpi = (l, a, b, pct, money) => { const f = v => pct ? dec(v * 100) + ' %' : money ? '$' + dec(v) : num(v); const col = b > a + 1e-9 ? 'var(--mint)' : b < a - 1e-9 ? 'var(--coral)' : 'var(--ink)'; return `<div class="kpi"><div><div class="eyebrow">${l}</div><small class="muted">vorher ${f(a)}</small></div><div class="v" style="color:${col}">${f(b)}${b > a + 1e-9 ? ' ▲' : b < a - 1e-9 ? ' ▼' : ''}</div></div>`; };
-    const perList = Object.entries(B.per).map(([l, v]) => `${(LINE(l) || {}).name} ${dec(v * 100)} %`), per = perList.map(esc).join('   ');
-    const k = h('div', 'ink-panel ed-kpi', `<span class="caption red">WIRKUNG DES UMBAUS ${tip('Trefferchance je Linie:\n' + perList.join('\n') + '\n\n▲ besser als vorher, ▼ schlechter. „vorher“ = Stand vor dem Umbau.', 'Wirkung des Umbaus', 'light')}</span>${kpi('Treffer-Chance', A.hit, B.hit, true)}${kpi('Ø Punkte pro Dreh', A.ev, B.ev)}${kpi('Ø Geld pro Dreh', A.money, B.money, false, true)}<div class="muted ed-per" style="font-size:12px">Trefferchance je Linie: ${per}</div>`); k.style.padding = '12px'; k.style.marginTop = '14px';
-    side.appendChild(k);
-    const rb = h('div', 'rowbtns ed-btns'); rb.style.flexDirection = 'column';
-    rb.appendChild(button('UMBAU ÜBERNEHMEN', 'success big', () => { cmd({ op: 'editCommit' }); if (st.res.ok) { toast('Automat umgebaut'); autosave(); } closePanel(); renderGame(); }));
-    rb.appendChild(button('Verwerfen', '', () => { cmd({ op: 'editCancel' }); closePanel(); }));
-    side.appendChild(rb); wrap.appendChild(side); p.appendChild(wrap);
+    p.appendChild(foot);
   }, true);
 }
 
@@ -212,10 +222,10 @@ function openTarget(ci) {
     p.appendChild(band('Ziel für die Karte wählen', c.name, 'Zurück', () => openCards()));
     p.appendChild(h('p', 'muted', esc(c.fx)));
     const apply = (fromReel, rc, slot, inv) => { cmd({ op: 'applyCard', i: ci, fromReel, c: rc, slot, inv }); if (st.res.ok) { toast(`${JSON.parse(Core.inst(st.res.before || '')).name || ''} → ${JSON.parse(Core.inst(st.res.after || '')).name || ''}`); Snd.sfx(14); autosave(); renderGame(); openCards(); } else toast('Hier nicht möglich'); };
-    for (let rc = 0; rc < 3; rc++) {
-      p.appendChild(h('div', 'eyebrow mint', `Walze ${rc + 1}${st.rusted[rc] ? ' · Rost' : ''}`));
+    for (let rc = 0; rc < (st.swapReels || 3); rc++) {   // alle Walzen des Feldes (3×3 → 3 … 6×6 → 6)
+      p.appendChild(h('div', 'eyebrow mint', `Walze ${rc + 1}${st.rusted[rc % 3] ? ' · Rost' : ''}`));
       const row = h('div', 'inv'); row.style.margin = '6px 0 12px';
-      r.reels[rc].forEach((x, i) => { if (!x) return; const id = symId(x); const e = h('div', 'icell', `<img src="art/Symbols/${id}.png">Platz ${i + 1}`); e.title = JSON.parse(Core.inst(x)).name; e.onclick = () => { if (!st.rusted[rc]) apply(true, rc, i, ''); }; row.appendChild(e); });
+      (r.reels[rc] || []).forEach((x, i) => { if (!x) return; const id = symId(x); const e = h('div', 'icell', `<img src="art/Symbols/${id}.png">Platz ${i + 1}`); e.title = JSON.parse(Core.inst(x)).name; e.onclick = () => { if (!st.rusted[rc % 3]) apply(true, rc, i, ''); }; row.appendChild(e); });
       p.appendChild(row);
     }
     const invList = Array.isArray(r.inv) ? r.inv : Object.entries(r.inv || {}).filter(([, c]) => c > 0);   // Inventar kommt als Objekt {Symbol: Anzahl}
@@ -430,13 +440,14 @@ function openProgressInfo(tab) {
     const P = st.prog || {}, ua = P.unlockAt || {}, F = P.features || {};
     p.appendChild(band('Dein Weg', 'FORTSCHRITT'));
     const tabs = h('div', 'tabs pi-tabs');
-    for (const [id, n] of [['unl', 'Freischaltungen'], ['chg', F.challenges ? `Herausforderungen · ${(P.challenges || []).filter(c => !c.done).length} offen` : 'Herausforderungen 🔒']]) tabs.appendChild(button(n, 'tab' + (progInfoTab === id ? ' on' : ''), () => openProgressInfo(id)));
+    for (const [id, n] of [['unl', 'Freischaltungen'], ['chg', F.challenges ? `Herausforderungen · ${(P.challenges || []).filter(c => !c.done).length} offen` : 'Herausforderungen 🔒'], ['help', 'Spielhilfe']]) tabs.appendChild(button(n, 'tab' + (progInfoTab === id ? ' on' : ''), () => openProgressInfo(id)));
     tabs.insertAdjacentHTML('beforeend', tip('Jedes Story-Level gibt beim ersten Abschluss Manga Coins, jedes Kapitel einen Bonus und eine Gratis-Kiste. Mit Coins öffnest du Kisten und schaltest Symbole und legendäre Joker frei. Herausforderungen geben zusätzliche Coins.', 'Dein Weg'));
     p.appendChild(tabs);
     if (progInfoTab === 'unl') {
       const rows = Object.keys(FEAT_NAME).sort((a, b) => ua[a] - ua[b]).map(f => `<div class="fu-row ${F[f] ? 'ok' : ''}"><span>${F[f] ? '✔' : '🔒'}</span><b>${esc(FEAT_NAME[f])}</b><i>${F[f] ? 'freigeschaltet' : 'nach ' + levelName(ua[f])}</i></div>`).join('');
       p.appendChild(h('div', 'fu-list', rows));
-    } else if (F.challenges) p.appendChild(challengeList());
+    } else if (progInfoTab === 'help') p.appendChild(Guide.list());
+    else if (F.challenges) p.appendChild(challengeList());
     else p.appendChild(h('p', 'muted', `Herausforderungen werden nach ${levelName(ua.challenges)} freigeschaltet.`));
   });
 }
@@ -486,13 +497,13 @@ const Tut = (() => {
     { t: 'Erste Runde schaffen', x: 'Dreh weiter, bis du das Punktziel erreichst. Dann ist das erste Level geschafft.', on: 'game', hl: '#spin-btn', done: () => st.hasRun && R().phase === 'shop' },
     { t: 'Das Joker-System', x: 'Willkommen im Shop! Joker wirken dauerhaft auf jeden Dreh: mehr Chips, mehr Mult, besondere Effekte.', on: 'shop', next: true },
     { t: 'Dein erster Joker', x: 'Kaufe einen Joker. Er erscheint rechts in deiner Joker-Leiste.', on: 'shop', hl: '.item:has(.kind)', done: () => st.hasRun && R().jokers.length > 0 },
-    { t: 'Symbole sammeln', x: 'Kaufe jetzt ein Symbol. Es kommt in dein Inventar, im Editor setzt du es auf die Walzen.', on: 'shop', done: (o, s0) => st.hasRun && invCount() > s0 },
+    { t: 'Symbole sammeln', x: 'Kaufe jetzt ein Symbol. Danach wählst du eine Walze und das Symbol, das es ersetzen soll.', on: 'shop', done: (o, s0) => st.hasRun && invCount() > s0 },
     { t: 'Story-Belohnung', x: 'Für jedes geschaffte Story-Level bekommst du einmalig Manga Coins. Deine ersten Coins hast du schon!', on: 'any', next: true },
     { t: 'Manga Coins', x: 'Manga Coins sind deine dauerhafte Währung. Damit kaufst du Kisten mit neuen Symbolen und Jokern. Als Geschenk bekommst du jetzt eine Symbol-Kiste!', on: 'any', next: true, enter: () => cmd({ op: 'tutCrate' }) },
     { t: 'Erste Kiste öffnen', x: 'Tippe oben auf MENÜ und dann auf KISTEN. Öffne dort deine Symbol-Kiste. Dein Run bleibt gespeichert.', on: 'any', hl: '.menu-btn', done: o => o.op === 'openCrate' && st.res && st.res.ok },
     { t: 'Neuer Gegenstand', x: 'Neu freigeschaltet! Das Symbol gehört dir jetzt dauerhaft und taucht ab sofort im Shop auf.', on: 'any', next: true },
     { t: 'Die Sammlung', x: 'Öffne im Hauptmenü FORTSCHRITT und dort die Sammlung. Hier siehst du alles, was du freigeschaltet hast.', on: 'any', done: o => o.op === '#collection' },
-    { t: 'Neues verwenden', x: 'Zurück in den Story-Modus: Kaufe im Shop ein Symbol oder setze im Editor ein Symbol aus dem Inventar auf deine Walzen.', on: 'any', done: (o, s0) => (o.op === 'buy' && st.hasRun && invCount() > s0) || (o.op === 'editPlace' && st.res && st.res.ok) },
+    { t: 'Neues verwenden', x: 'Zurück in den Story-Modus: Kaufe im Shop ein Symbol oder setze mit „Symbol einsetzen“ ein Symbol aus dem Inventar auf eine Walze.', on: 'any', done: (o, s0) => (o.op === 'buy' && st.hasRun && invCount() > s0) || (o.op === 'swapSym' && st.res && st.res.ok) },
   ];
   let base = 0, hl = null, lastStep = -1;
   const invCount = () => { const inv = (st.hasRun && R().inv) || {}; return Array.isArray(inv) ? inv.reduce((a, x) => a + (x[1] || 0), 0) : Object.values(inv).reduce((a, b) => a + b, 0); };
@@ -525,4 +536,88 @@ const Tut = (() => {
   }
   setInterval(() => { if (active()) render(); else if ($('tut')) render(); }, 600);
   return { onCmd, render, event(name) { onCmd({ op: '#' + name }); } };
+})();
+
+// ---------------- Spielhilfe im Story-Verlauf: Kiko erklärt jeden Bereich, sobald er relevant wird (Story.json "guide") ----------------
+const Guide = (() => {
+  let cur = null, replay = false, cool = 0;
+  const L = () => (typeof STORY !== 'undefined' && STORY && STORY.guide) || [];
+  const flags = () => (st.meta && st.meta.flags) || [];
+  const seen = id => flags().includes('guide:' + id);
+  const off = () => flags().includes('guideOff');
+  const base = s => String(s || '').split('~')[0];
+  function place() {   // aktueller Ort: game (Automat ohne Fenster), shop, menu oder ''
+    const ov = !$('overlay').classList.contains('hidden');
+    if (screen === 'game' && st.hasRun) { if (!ov) return $('boss-band').classList.contains('hidden') ? 'game' : ''; if (panelKind === 'shop') return 'shop'; return ''; }
+    if (screen === 'menu' && !ov) return 'menu';
+    return '';
+  }
+  const fits = (where, p) => p && (where === 'any' || where === p);
+  function trigger(p) {
+    const P = st.prog || {}, F = P.features || {}, r = st.hasRun ? R() : null, stats = (st.meta && st.meta.stats) || {};
+    const shopHas = t => !!(r && r.phase === 'shop' && (r.shop || []).some(it => it.t === t && !it.sold));
+    const reelsHave = ids => !!(r && (r.reels || []).some(rl => rl.some(x => x && ids.includes(base(x)))));
+    const T = {
+      story: () => st.kind === 'story' || (P.levels || 0) >= 1,
+      money: () => r && r.phase === 'shop',
+      lines: () => shopHas('line') || (r && (r.lines || []).length > 1),
+      reelparts: () => shopHas('slot') || shopHas('lvl'),
+      upgrades: () => shopHas('upg'),
+      cards: () => r && (r.cons || []).length > 0,
+      swap: () => false,   // zeigt das Austausch-Fenster selbst
+      combo: () => r && (r.jokers || []).length + (r.bench || []).length >= 2,
+      bench: () => r && ((r.bench || []).length > 0 || (r.jokers || []).length >= (st.jokerSlots || 6)),
+      hold: () => r && r.holds > 0 && r.phase === 'blind',
+      boss: () => r && st.bossOn && !r.spinIdx,
+      wild: () => reelsHave(['wild', 'jmyst', 'jgold', 'jdemon', 'jlegend']),
+      abilities: () => reelsHave(['star', 'diamond', 'horseshoe', 'hiro', 'mira', 'crown', 'seven']),
+      freespins: () => r && (r.freeSpins > 0 || r.freeWon > 0),
+      field: () => r && (r.field || 3) > 3,
+      chapter: () => (P.levels || 0) >= 3,
+      challenges: () => !!F.challenges, jokerCrates: () => !!F.jokerCrates, legendSyms: () => !!F.legendSyms, endless: () => !!F.endless,
+      defeat: () => (stats.losses || 0) >= 1,
+    };
+    for (const l of L()) if (!seen(l.id) && fits(l.where, p) && T[l.id] && T[l.id]()) return l;
+    return null;
+  }
+  const busy = () => (typeof spinning !== 'undefined' && spinning) || (typeof tally !== 'undefined' && tally.running) || document.querySelector('.pbanner');
+  function tick() {
+    if (cur) { if (!replay) { const ok = !busy() && fits(cur.where, place()); const el = $('guide'); if (el) el.classList.toggle('hidden', !ok); } return; }
+    if (cool > Date.now() || !Core || !st.prog || !st.prog.tutDone || off() || screen === 'story' || busy()) return;
+    const l = trigger(place()); if (l) show(l, false);
+  }
+  function show(l, isReplay) {
+    cur = l; replay = !!isReplay; const all = L(), n = all.indexOf(l) + 1, who = (STORY.characters || {})[l.who || 'kiko'] || { art: 'kiko' };
+    let el = $('guide'); if (el) el.remove();
+    el = h('div', 'guide-ov', `<div class="guide-card"><img class="guide-face" src="art/Story/${who.art}.png" alt=""><div class="guide-bub ink-panel">
+      <div class="guide-top"><span class="caption red">KIKOS TIPP</span><span class="guide-n">Spielhilfe ${n}/${all.length}</span></div>
+      <div class="guide-t">${esc(l.title)}</div><div class="guide-x">${esc(l.text)}</div>
+      <div class="guide-btns"><button class="btn primary guide-ok">Verstanden!</button>${replay ? '' : '<a class="guide-off">Tipps ausschalten</a>'}</div></div></div>`);
+    el.id = 'guide'; document.body.appendChild(el); Snd.sfx(1);
+    el.querySelector('.guide-ok').onclick = () => { Snd.sfx(0); close(false); };
+    const o = el.querySelector('.guide-off'); if (o) o.onclick = () => close(true);
+  }
+  function close(turnOff) {
+    if (!cur) return;
+    if (!replay) { cmd({ op: 'guide', id: cur.id, off: !!turnOff }); autosave(); }
+    if (turnOff) toast('Tipps aus. Unter Fortschritt → Spielhilfe kannst du sie wieder einschalten.');
+    cur = null; replay = false; cool = Date.now() + 8000; const el = $('guide'); if (el) el.remove();
+    if (panelKind === 'proginfo' && progInfoTab === 'help') openProgressInfo('help');
+  }
+  // Liste für Fortschritt → Spielhilfe
+  function list() {
+    const box = h('div', 'guide-list'); box.dataset.fit = 'guide';
+    box.appendChild(h('div', 'guide-row head', `<span>Kiko erklärt jeden Bereich genau dann, wenn er wichtig wird.</span>`));
+    const tg = button(off() ? 'Tipps einschalten' : 'Tipps ausschalten', 'ghost', () => { cmd({ op: 'guide', on: off(), off: !off() }); autosave(); openProgressInfo('help'); });
+    box.firstChild.appendChild(tg);
+    for (const l of L()) {
+      if (seen(l.id)) { const b = h('button', 'guide-row ok', `<span>✔</span><b>${esc(l.title)}</b><i>nachlesen</i>`); b.onclick = () => show(l, true); box.appendChild(b); }
+      else box.appendChild(h('div', 'guide-row', `<span>🔒</span><b>${esc(l.title)}</b><i>${esc(l.hint || '')}</i>`));
+    }
+    return box;
+  }
+  setInterval(tick, 500);
+  // Lektion, die ein Fenster selbst auslöst (z. B. beim ersten Symbol-Austausch): einmalig, gilt sofort als gesehen
+  function first(id) { const l = L().find(x => x.id === id); if (!l || seen(id) || off()) return; cmd({ op: 'guide', id }); autosave(); show(l, true); }
+  return { isOpen: () => !!cur && !!$('guide') && !$('guide').classList.contains('hidden'), close, show, list, seen, first };
 })();

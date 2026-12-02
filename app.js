@@ -271,7 +271,8 @@ function renderSpinBtn() {
   b.textContent = r.phase === 'shop' ? 'ZUM SHOP' : spinning ? 'STOPP' : r.freeSpins > 0 ? `FREISPIEL (${r.freeSpins})` : 'DREHEN';
   b.disabled = !(spinning || awaitResolve || r.phase === 'shop' || r.spins > 0 || r.freeSpins > 0);
   const lv = $('lever'); if (lv) { $('lever-lbl').textContent = b.textContent; lv.classList.toggle('off', b.disabled); lv.classList.toggle('shop', r.phase === 'shop'); }
-  document.querySelectorAll('.actionbar .btn.ghost').forEach(x => { if (x.dataset.act === 'editor' || x.dataset.act === 'settings') x.disabled = spinning || awaitResolve; });
+  document.querySelectorAll('.actionbar .btn.ghost').forEach(x => { if (x.dataset.act === 'swap' || x.dataset.act === 'settings') x.disabled = spinning || awaitResolve; });
+  { const sb = $('swap-btn'), n = st.hasRun ? invEntries().reduce((a, e) => a + (e[1] || 0), 0) : 0; const lb = isPhone() ? 'Einsetzen' : 'Symbol einsetzen'; if (sb) sb.textContent = n > 0 ? `${lb} (${n})` : lb; }
 }
 function jokerFireClass(id) { return (tally.active && tally.pulseId === id && performance.now() - tally.pulseT < 420) || (firedJokers.has(id) && !tally.active && performance.now() - firedT < 600); }
 function renderJokers() {
@@ -405,7 +406,7 @@ function doSpin() {
   spinning = true; firedJokers.clear(); tallyClear(); tally.scoreFrom = prevScore;
   const n = R().field, sp = speed() * (M().settings.reduce ? .2 : 1), now = performance.now();
   reelAnim = { start: now, cols: [] };
-  for (let c = 0; c < n; c++) reelAnim.cols.push({ stopAt: held[c % 3] ? now : now + (700 + c * 330) * sp, strip: R().reels[c % 3].filter(Boolean).length ? R().reels[c % 3].filter(Boolean) : ['cherry'], stopped: held[c % 3] });
+  for (let c = 0; c < n; c++) reelAnim.cols.push({ stopAt: held[c % 3] ? now : now + (700 + c * 330) * sp, strip: (() => { const rl = R().reels[c] && R().reels[c].length ? R().reels[c] : R().reels[c % 3]; const f = rl.filter(Boolean); return f.length ? f : ['cherry']; })(), stopped: held[c % 3] });
   Snd.sfx(6); renderGame();
   const tick = () => {
     if (!spinning) return; const t = performance.now(); let all = true;
@@ -501,10 +502,11 @@ $('spin-btn').onclick = () => { if (!$('boss-band').classList.contains('hidden')
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
   const a = b.dataset.act; Snd.sfx(0);
   if (a === 'menu') { if (screen === 'game' && (spinning || awaitResolve)) return; autosave(true); menu(); }
-  else if (a === 'editor') openEditor(); else if (a === 'cards') openCards(); else if (a === 'info') openInfo(); else if (a === 'settings') openSettings();
+  else if (a === 'swap') openSwap(); else if (a === 'cards') openCards(); else if (a === 'info') openInfo(); else if (a === 'settings') openSettings();
 }));
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if (typeof Guide !== 'undefined' && Guide.isOpen() && ['Space', 'Enter', 'Escape'].includes(e.code)) { e.preventDefault(); Guide.close(false); return; }
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!$('overlay').classList.contains('hidden')) return; if (screen === 'game') $('spin-btn').click(); if (screen === 'story') $('pg-next').click(); }
   if (e.code === 'KeyM' && st.meta) toggleMusic();
   if (e.code === 'Escape') { if (!$('overlay').classList.contains('hidden')) closePanel(); else if (screen === 'story') $('pg-skip').click(); }
