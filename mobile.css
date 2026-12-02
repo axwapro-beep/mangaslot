@@ -243,10 +243,11 @@
   .shop-grid { grid-auto-rows: minmax(0, 1fr); }
   .item { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; row-gap: 1px; align-items: center; text-align: left; align-content: center; }
   .item img.ia { grid-row: 1 / span 2; width: 34px; height: 34px; }
-  .item .nm, .item .fx { grid-column: 2; } .item .fx { -webkit-line-clamp: 1; }
+  .item .nm, .item .fx { grid-column: 2; } .item .fx { -webkit-line-clamp: 2; }
   .item .combo-banner { display: none; }
   .item .btn { grid-column: 1 / -1; min-height: 30px; }
   .pk-shop .rowbtns { grid-template-columns: auto auto auto 1fr !important; }
+  @media (max-height: 360px) { .item .fx { -webkit-line-clamp: 1; } }
   .pk-shop .rowbtns .grow { grid-column: auto !important; order: 0 !important; min-height: 40px; }
   .pk-shop .rowbtns .btn { min-height: 40px; }
   /* Einstellungen quer: zwei Spalten */
@@ -296,4 +297,4 @@ html.app body::before { content: ''; position: fixed; left: 0; right: 0; top: 0;
   .pk-swap .sw-foot { margin-top: 6px; flex-wrap: nowrap; gap: 4px; } .pk-swap .sw-foot .btn { min-height: 40px; font-size: 12px; padding: 4px 8px; }
 }
 @media (orientation: portrait) and (max-width: 900px), (max-height: 500px) { .pk-swap .sw-reel.tilt-l, .pk-swap .sw-reel.tilt-r { transform: none !important; } }
-@media (max-height: 500px) { .pk-swap .sw-len { display: none; } .pk-swap .sw-strip img { min-height: 0; } .pk-swap .sw-no { font-size: 18px; } .pk-swap .sw-reel.sel .sw-no { font-size: 20px; } .pk-swap .sw-reel .caption { display: none; } .pk-swap .sw-reel { flex-direction: row; align-items: center; gap: 4px; padding: 3px 4px; } .pk-swap .sw-strip { flex-direction: row; flex: 1; height: 100%; max-height: 100%; margin: 0; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; } .pk-swap .sw-strip img { flex: 0 0 auto; width: 26px; height: 26px; max-width: none; max-height: none; } }
+@media (max-height: 500px) { .pk-swap .sw-len { display: none; } .pk-swap .sw-strip img { min-height: 0; } .pk-swap .sw-no { font-size: 18px; } .pk-swap .sw-reel.sel .sw-no { font-size: 20px; } .pk-swap .sw-reel .caption { display: none; } .pk-swap .sw-reel { flex-direction: row; align-items: center; gap: 4px; padding: 3px 4px; } .pk-swap .sw-strip { flex-direction: row; flex: 1; height: 100%; max-height: 100%; margin: 0; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; } .pk-swap .sw-strip img { flex: 0 0 auto; width: calc((100% - 8px) / 4); height: auto; aspect-ratio: 1; min-width: 22px; max-width: 46px; max-height: none; } }

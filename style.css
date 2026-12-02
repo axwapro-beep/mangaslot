@@ -364,7 +364,7 @@ input[type=range] { width: 180px; accent-color: var(--red); }
   #hud-stats .statrow .v { font-size: 18px; } .score-big { font-size: 24px; } #hud-stats > :nth-child(2) { font-size: 18px; }
   .machine-col { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; }
   .machine { flex: 1 1 auto !important; min-height: 0; padding-top: 2px; padding-bottom: 6px; }
-  .marquee { padding: 0; } .bulbs { display: none; } .mlogo { font-size: 20px; }
+  .marquee { padding: 3px 0 2px; flex: 0 0 auto; position: relative; z-index: 2; } .bulbs { display: none; } .mlogo { font-size: 22px; line-height: 1.15; -webkit-text-stroke-width: 1px; text-shadow: 2px 2px 0 var(--line); }
   #reels, #scr-game.boss #reels { flex: 1 1 auto !important; height: auto !important; min-height: 140px; }
   .status { min-height: 34px; margin-top: 4px; padding: 2px 4px; } .status .idle { font-size: 12px; } .status .big { font-size: 18px; } .status .calc { font-size: 10px; }
   .boss-head { margin: 0 0 3px; padding: 2px 6px 2px 2px; } .boss-head img { width: 28px; height: 28px; } .boss-head .bh-vs, .boss-head .bh-hp { font-size: 15px; } .boss-head .bh-bar { height: 7px; }
